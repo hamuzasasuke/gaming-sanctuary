@@ -3,6 +3,7 @@
 set -eo pipefail; cd "$(dirname "$0")"; J=$1; A=$2; mkdir -p keluar; exec > >(tee "keluar/catatan-$J-$A.txt") 2>&1; set -x
 V=$(node -p "JSON.parse(require('fs').readFileSync('app/package.json')).version.replace(/\.0$/,'')")
 npm install --no-audit --no-fund
+if [ $J = windows ]; then python -m pip install -q ziglang==0.17.1; else pip3 install -q --break-system-packages ziglang==0.17.1; fi; bash mesin/rakit.sh
 if [ $J = mac ]; then
   pip3 install --break-system-packages ds_store; mkdir -p "$HOME/Applications"; G=0
   for a in $A "$@"; do case $a in mac) continue;; esac; [ -d "hasil/Gaming Sanctuary-darwin-$a" ] && continue
@@ -13,5 +14,7 @@ if [ $J = mac ]; then
 else
   node rakit.mjs win32 $A; N="/c/Program Files (x86)/NSIS/makensis.exe"; [ -f "$N" ] || choco install nsis -y --no-progress
   "$N" -V2 "-DV=$V" pasang.nsi; "keluar/Gaming-Sanctuary-$V-Windows-64-bit.exe" //S; ls "$LOCALAPPDATA/Programs/Gaming Sanctuary" | head
+  # komputer GitHub tidak punya kartu grafis: pakai Mesa, hanya untuk uji
+  gh release download -R pal1000/mesa-dist-win -p "*-release-msvc.7z" -D mesa --clobber && 7z x -y -omesa mesa/*.7z x64 >/dev/null && cp mesa/x64/{opengl32,libgallium_wgl}.dll "$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin/" || echo TANPA-MESA; export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5
   node uji/uji.mjs "$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe" windows
 fi

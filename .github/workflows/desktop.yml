@@ -24,7 +24,8 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: {node-version: 24}
-      - run: if [ ${{ matrix.j }} = mac-linux ]; then bash mac-linux.sh; else bash rakit.sh ${{ matrix.j }} ${{ matrix.arch }}; fi
+      - env: {GH_TOKEN: '${{ github.token }}'}
+        run: if [ ${{ matrix.j }} = mac-linux ]; then bash mac-linux.sh; else bash rakit.sh ${{ matrix.j }} ${{ matrix.arch }}; fi
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |

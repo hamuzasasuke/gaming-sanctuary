@@ -7,3 +7,7 @@ desktop/app/awal.dbgame
 *.jks
 *.p12
 *.pem
+desktop/mesin/hasil/
+desktop/app/emu/
+desktop/mesin-paket/
+desktop/mesa/
