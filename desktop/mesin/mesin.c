@@ -202,8 +202,13 @@ static unsigned __stdcall jaga(void* a) { (void)a; char c; while (fread(&c, 1, 1
 #else
 static void* jaga(void* a) { (void)a; char c; while (read(0, &c, 1) == 1); _exit(0); return 0; }
 #endif
+#ifdef _WIN32
+static void modul(void* a, char* o, int n) { HMODULE m = 0; char f[MAX_PATH] = "?"; GetModuleHandleExA(6, (LPCSTR)a, &m); if (m) GetModuleFileNameA(m, f, sizeof f); char* q = strrchr(f, '\\'); snprintf(o, n, "%s+%llx", q ? q + 1 : f, (unsigned long long)((char*)a - (char*)m)); }
+static LONG WINAPI jatuh(EXCEPTION_POINTERS* e) { char b[300]; modul(e->ExceptionRecord->ExceptionAddress, b, sizeof b); lapor("BERHENTI %lx di %s, alamat %llx, utas %lu", e->ExceptionRecord->ExceptionCode, b, e->ExceptionRecord->NumberParameters > 1 ? (unsigned long long)e->ExceptionRecord->ExceptionInformation[1] : 0ull, GetCurrentThreadId()); void* t[24]; int n = CaptureStackBackTrace(0, 24, t, 0); uint64_t* sp = (uint64_t*)e->ContextRecord->Rsp; for (int i = 0, k = 0; i < 400 && k < 14; i++) { MEMORY_BASIC_INFORMATION m; if (IsBadReadPtr(sp + i, 8)) break; if (VirtualQuery((void*)sp[i], &m, sizeof m) && m.State == MEM_COMMIT && m.Type == MEM_IMAGE && (m.Protect & 0xF0)) { modul((void*)sp[i], b, sizeof b); lapor("  %s", b); k++; } } (void)n; (void)t; return EXCEPTION_EXECUTE_HANDLER; }
+#endif
 int main(int argc, char** argv) {
 #ifdef _WIN32
+  SetUnhandledExceptionFilter(jatuh);
   int wn = 0; wchar_t** wa = CommandLineToArgvW(GetCommandLineW(), &wn); argv = calloc(wn + 1, sizeof *argv); argc = wn; for (int i = 0; i < wn; i++) { int k = WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, 0, 0, 0, 0); argv[i] = malloc(k); WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, argv[i], k, 0, 0); } SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX); WSADATA wd; WSAStartup(0x202, &wd); SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS);
 #endif
   if (argc < 5) { lapor("gs-mesin <mesin> <sistem> <simpanan> <sandi>"); return 2; } cerewet = getenv("GS_CEREWET") != 0; dsys = argv[2]; dsim = argv[3]; if (!sambung(argv[1])) return 3;
