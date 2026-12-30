@@ -26,10 +26,13 @@ jobs:
         run: |
           set -eo pipefail; mkdir -p keluar unduh; npm install --no-audit --no-fund >/dev/null; for i in $(seq 40); do curl -fsS "https://hamuzasasuke.github.io/gaming-sanctuary/update/cangkang.json?t=$i" -o c.json && cmp -s c.json ../docs/update/cangkang.json && break; sleep 10; done
           V=$(node -p "JSON.parse(JSON.parse(require('fs').readFileSync('c.json')).isi).v")
+          # pasang versi rilis sebelumnya, lalu biarkan aplikasi memperbarui dirinya ke versi terbaru
+          L=$(gh release list --json tagName --jq '.[].tagName' | grep -E '^v[0-9]' | grep -vx "v$V" | sort -Vr | head -1); export VBARU=$V; echo "$L -> $V"
+          gh release view $L --json assets --jq '.assets[].name' | grep -q ${{ matrix.j == 'windows' && 'Windows' || 'Mac' }} || L=v$V
           if [ ${{ matrix.j }} = windows ]; then
-            gh release download v$V -p '*Windows*.exe' -D unduh; unduh/*.exe //S; node uji/uji.mjs "$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe" naik-windows naik
+            gh release download $L -p '*Windows*.exe' -D unduh; unduh/*.exe //S; node uji/uji.mjs "$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe" naik-windows naik
           else
-            gh release download v$V -p '*Mac-Apple-Silicon.zip' -D unduh; mkdir -p "$HOME/Applications"; ditto -xk unduh/*.zip "$HOME/Applications"; node uji/uji.mjs "$HOME/Applications/Gaming Sanctuary.app/Contents/MacOS/Gaming Sanctuary" naik-mac naik
+            gh release download $L -p '*Mac-Apple-Silicon.zip' -D unduh; mkdir -p "$HOME/Applications"; ditto -xk unduh/*.zip "$HOME/Applications"; node uji/uji.mjs "$HOME/Applications/Gaming Sanctuary.app/Contents/MacOS/Gaming Sanctuary" naik-mac naik
           fi
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
