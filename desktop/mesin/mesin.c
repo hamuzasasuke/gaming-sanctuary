@@ -145,7 +145,7 @@ static bool RETRO_CALLCONV env(unsigned c, void* d) { switch (c) {
   case RETRO_ENVIRONMENT_SET_MEMORY_MAPS: { const struct retro_memory_map* m = d; for (unsigned i = 0; i < m->num_descriptors && !ptp; i++) if (m->descriptors[i].ptr && m->descriptors[i].len >= 1 << 20) { ptp = m->descriptors[i].ptr; ptn = m->descriptors[i].len; } return true; }
   case RETRO_ENVIRONMENT_SET_HW_SHARED_CONTEXT: return true; case RETRO_ENVIRONMENT_SET_FRAME_TIME_CALLBACK: ft = ((struct retro_frame_time_callback*)d)->callback; ftr = ((struct retro_frame_time_callback*)d)->reference; return true;
   case RETRO_ENVIRONMENT_SET_AUDIO_CALLBACK: acb = ((struct retro_audio_callback*)d)->callback; acs = ((struct retro_audio_callback*)d)->set_state; return true;
-  case RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE: ((struct retro_rumble_interface*)d)->set_rumble_state = aturGetar; return true; case RETRO_ENVIRONMENT_SHUTDOWN: mati = true; return true;
+  case RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE: ((struct retro_rumble_interface*)d)->set_rumble_state = aturGetar; return true; case RETRO_ENVIRONMENT_SHUTDOWN: lapor("mesin minta berhenti"); mati = true; return true;
   } return false; }
 static void siapPx(int w, int h) { size_t n = (size_t)w * h * 4; if (n > pxn) { free(px); px = malloc(n); pxn = n; } pw = w; ph = h; }
 static void RETRO_CALLCONV video(const void* d, unsigned w, unsigned h, size_t p) { if (lewati || !d || !w || !h || w > 4096 || h > 4096) return;
@@ -167,7 +167,11 @@ static soket S; static bool baca(void* p, size_t n) { char* c = p; while (n) { i
 #else
   0
 #endif
-  ); if (r <= 0) return false; c += r; n -= r; } return true; }
+  );
+#ifdef _WIN32
+  if (r < 0 && WSAGetLastError() == WSAENOBUFS) { Sleep(1); continue; }
+#endif
+  if (r <= 0) return false; c += r; n -= r; } return true; }
 static bool kepala(uint64_t n) { uint8_t h[10] = {0x82}; int k = 2; if (n < 126) h[1] = n; else if (n < 65536) { h[1] = 126; h[2] = n >> 8; h[3] = n; k = 4; } else { h[1] = 127; for (int i = 0; i < 8; i++) h[2 + i] = n >> (56 - 8 * i); k = 10; } return tulis(h, k); }
 static bool jawab(uint8_t t, const void* d, size_t n) { return kepala(n + 4) && tulis((uint8_t[4]){t, 0, 0, 0}, 4) && (!n || tulis(d, n)); }
 static uint8_t* pesan; static size_t pn, pc; static int terima(void) { pn = 0; for (;;) { uint8_t h[2]; if (!baca(h, 2)) return 0; uint64_t n = h[1] & 127; uint8_t m[4], b[8]; if (n == 126) { if (!baca(b, 2)) return 0; n = b[0] << 8 | b[1]; } else if (n == 127) { if (!baca(b, 8)) return 0; n = 0; for (int i = 0; i < 8; i++) n = n << 8 | b[i]; } if (!(h[1] & 128) || !baca(m, 4) || pn + n > 1u << 30) return 0; if (pn + n + 1 > pc) { pc = (pn + n + 1) * 5 / 4; pesan = realloc(pesan, pc); }
@@ -176,6 +180,14 @@ static uint32_t rol(uint32_t x, int n) { return x << n | x >> (32 - n); } static
 static bool salam(const char* sandi) { char b[8192]; size_t n = 0; while (n < sizeof b - 1) { int r = recv(S, b + n, 1, 0); if (r <= 0) return false; n++; b[n] = 0; if (n > 3 && !memcmp(b + n - 4, "\r\n\r\n", 4)) break; } char p[128]; snprintf(p, sizeof p, "GET /%s ", sandi); if (strncmp(b, p, strlen(p))) return false; for (char* c = b; *c; c++) if (*c >= 'A' && *c <= 'Z' && (c == b || c[-1] == '\n')) { for (char* e = c; *e && *e != ':' && *e != '\r'; e++) if (*e >= 'A' && *e <= 'Z') *e += 32; } char* k = strstr(b, "\nsec-websocket-key:"); if (!k) return false; k += 19; while (*k == ' ') k++; char g[128]; int l = strcspn(k, "\r\n "); if (l > 60) return false; int m = snprintf(g, sizeof g, "%.*s258EAFA5-E914-47DA-95CA-C5AB0DC85B11", l, k); uint8_t h[21] = {0}; sha1((uint8_t*)g, m, h);
   static const char* A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"; char o[29] = {0}; for (int i = 0, j = 0; i < 21; i += 3) { uint32_t v = h[i] << 16 | h[i + 1] << 8 | h[i + 2]; for (int q = 0; q < 4; q++) o[j++] = A[v >> (18 - 6 * q) & 63]; } o[27] = '='; m = snprintf(b, sizeof b, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n", o); return tulis(b, m); }
 // ---- perintah. Setiap pesan dijawab satu kali, berurutan
+static int galatS(void) {
+#ifdef _WIN32
+  return WSAGetLastError();
+#else
+  return 0;
+#endif
+}
+static void keluarM(void) { lapor("proses memanggil exit"); }
 static bool dimuat; static bool muatGame(const char* p) { struct retro_system_info si; memset(&si, 0, sizeof si); E_get_system_info(&si); lapor("mesin %s %s", si.library_name, si.library_version); struct retro_game_info g = {p, 0, 0, 0}; void* d = 0; if (!si.need_fullpath) {
 #ifdef _WIN32
     wchar_t* w = lebar(p); FILE* f = _wfopen(w, L"rb"); free(w);
@@ -198,7 +210,7 @@ static bool layani(void) { uint8_t o = pesan[0]; const char* p = (char*)pesan + 
   case 'm': { uint32_t a[2]; memcpy(a, p, 8); uint8_t* d = E_get_memory_data(2); size_t z = d ? E_get_memory_size(2) : 0; if (!d) { d = ptp; z = ptn; } return (size_t)a[0] + a[1] <= z ? jawab(1, d + a[0], a[1]) : jawab(0, 0, 0); } // membaca memori konsol
   } return jawab(0, 0, 0); }
 #ifdef _WIN32
-static unsigned __stdcall jaga(void* a) { (void)a; char c; while (fread(&c, 1, 1, stdin) == 1); TerminateProcess(GetCurrentProcess(), 0); return 0; }
+static unsigned __stdcall jaga(void* a) { (void)a; char c; while (fread(&c, 1, 1, stdin) == 1); lapor("masukan ditutup %d", ferror(stdin)); TerminateProcess(GetCurrentProcess(), 0); return 0; }
 #else
 static void* jaga(void* a) { (void)a; char c; while (read(0, &c, 1) == 1); _exit(0); return 0; }
 #endif
@@ -220,7 +232,8 @@ int main(int argc, char** argv) {
   E_set_environment(env); E_set_video_refresh(video); E_set_audio_sample(suara1); E_set_audio_sample_batch(suara); E_set_input_poll(cek); E_set_input_state(input);
   soket L = socket(AF_INET, SOCK_STREAM, 0); struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); if (bind(L, (struct sockaddr*)&a, sizeof a) || listen(L, 4)) return 4; socklen_t al = sizeof a; getsockname(L, (struct sockaddr*)&a, &al); printf("PORT %d\n", ntohs(a.sin_port)); fflush(stdout);
   for (;;) { S = accept(L, 0, 0); if (S == (soket)-1) return 5; if (salam(argv[4])) break; closesocket(S); } closesocket(L); int satu = 1, bs = 1 << 23; setsockopt(S, IPPROTO_TCP, TCP_NODELAY, (char*)&satu, sizeof satu); setsockopt(S, SOL_SOCKET, SO_SNDBUF, (char*)&bs, sizeof bs);
-  bool nyala = false; while (terima()) { if (!pn) continue; if (!nyala && pesan[0] != 'O') { E_init(); nyala = true; } if (pesan[0] == 'Q') break; if (!layani()) break; }
+  atexit(keluarM); bool nyala = false; while (terima()) { if (!pn) continue; if (!nyala && pesan[0] != 'O') { E_init(); nyala = true; } if (pesan[0] == 'Q') break; if (!layani()) { lapor("jawaban gagal %c %d", pesan[0], galatS()); break; } }
+  lapor("sambungan selesai %d", galatS());
   if (dimuat) { if (glSiap) glKini(); if (hwSiap && hw.context_destroy) hw.context_destroy(); E_unload_game(); E_deinit(); } jawab(1, 0, 0); fflush(0);
 #ifdef _WIN32
   shutdown(S, SD_SEND); Sleep(50); TerminateProcess(GetCurrentProcess(), 0);

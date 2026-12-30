@@ -1,2 +1,2 @@
-gc,gc,3ds
+gc,dc,gc,dc,gc,gc,gc
 
