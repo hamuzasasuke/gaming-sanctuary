@@ -10,14 +10,14 @@ Unicode true
 !endif
 !define K "Software\Microsoft\Windows\CurrentVersion\Uninstall\GamingSanctuary"
 Name "${N}"
-OutFile "keluar/Gaming-Sanctuary-${V}-Windows-64-bit.exe"
+OutFile "keluar\Gaming-Sanctuary-${V}-Windows-64-bit.exe"
 InstallDir "$LOCALAPPDATA\Programs\${N}"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 BrandingText "© 2026 Hamza Agung Sedayu"
-!define MUI_ICON "ikon/gs.ico"
-!define MUI_UNICON "ikon/gs.ico"
+!define MUI_ICON "ikon\gs.ico"
+!define MUI_UNICON "ikon\gs.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${N}.exe"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -48,7 +48,7 @@ Section
   Sleep 600
   SetOutPath "$INSTDIR"
   RMDir /r "$INSTDIR\resources"
-  File /r "hasil/Gaming Sanctuary-win32-x64/*.*"
+  File /r "hasil\Gaming Sanctuary-win32-x64\*.*"
   WriteUninstaller "$INSTDIR\Hapus ${N}.exe"
   CreateShortCut "$SMPROGRAMS\${N}.lnk" "$INSTDIR\${N}.exe"
   CreateShortCut "$DESKTOP\${N}.lnk" "$INSTDIR\${N}.exe"
