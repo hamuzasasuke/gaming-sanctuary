@@ -12,11 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: macos-15, j: mac, arch: arm64}
-          - {os: macos-15-intel, j: mac, arch: x64}
+          - {os: macos-latest, j: mac, arch: 'arm64 x64'}
           - {os: windows-latest, j: windows, arch: x64}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults: {run: {shell: bash, working-directory: desktop}}
     steps:
       - run: git config --global core.autocrlf false
