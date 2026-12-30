@@ -161,7 +161,8 @@ static int16_t RETRO_CALLCONV input(unsigned port, unsigned dev, unsigned ix, un
   if (dev == RETRO_DEVICE_ANALOG) { if (ix < 2 && id < 2) return ax[ix * 2 + id]; if (ix == RETRO_DEVICE_INDEX_ANALOG_BUTTON) { if (id == 12 && pic[0]) return pic[0]; if (id == 13 && pic[1]) return pic[1]; return id < 16 && (keys >> id & 1) ? 0x7FFF : 0; } return 0; }
   if (dev == RETRO_DEVICE_POINTER) return ix ? 0 : id == RETRO_DEVICE_ID_POINTER_X ? pt[0] : id == RETRO_DEVICE_ID_POINTER_Y ? pt[1] : id == RETRO_DEVICE_ID_POINTER_PRESSED || id == RETRO_DEVICE_ID_POINTER_COUNT ? pt[2] : 0; return 0; }
 // ---- WebSocket
-static soket S; static bool baca(void* p, size_t n) { char* c = p; while (n) { int r = recv(S, c, n > 1 << 20 ? 1 << 20 : (int)n, 0); if (r <= 0) return false; c += r; n -= r; } return true; } static bool tulis(const void* p, size_t n) { const char* c = p; while (n) { int r = send(S, c, n > 1 << 20 ? 1 << 20 : (int)n,
+static soket S; static bool baca(void* p, size_t n) { char* c = p; while (n) { int r = recv(S, c, n > 1 << 20 ? 1 << 20 : (int)n, 0); if (r <= 0) return false; c += r; n -= r; } return true; } static bool tulis(const void* p, size_t n) { const char* c = p; while (n) { int r = send(S, c, n > 1 << 16 ? 1 << 16 : (int)n, // potongan kecil: di Windows, kirim besar yang gagal ENOBUFS bisa sudah terkirim sebagian dan merusak bingkai
+
 #ifdef MSG_NOSIGNAL
   MSG_NOSIGNAL
 #else
@@ -231,7 +232,7 @@ int main(int argc, char** argv) {
 #endif
   E_set_environment(env); E_set_video_refresh(video); E_set_audio_sample(suara1); E_set_audio_sample_batch(suara); E_set_input_poll(cek); E_set_input_state(input);
   soket L = socket(AF_INET, SOCK_STREAM, 0); struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); if (bind(L, (struct sockaddr*)&a, sizeof a) || listen(L, 4)) return 4; socklen_t al = sizeof a; getsockname(L, (struct sockaddr*)&a, &al); printf("PORT %d\n", ntohs(a.sin_port)); fflush(stdout);
-  for (;;) { S = accept(L, 0, 0); if (S == (soket)-1) return 5; if (salam(argv[4])) break; closesocket(S); } closesocket(L); int satu = 1, bs = 1 << 23; setsockopt(S, IPPROTO_TCP, TCP_NODELAY, (char*)&satu, sizeof satu); setsockopt(S, SOL_SOCKET, SO_SNDBUF, (char*)&bs, sizeof bs);
+  for (;;) { S = accept(L, 0, 0); if (S == (soket)-1) return 5; if (salam(argv[4])) break; closesocket(S); } closesocket(L); int satu = 1, bs = 1 << 20; setsockopt(S, IPPROTO_TCP, TCP_NODELAY, (char*)&satu, sizeof satu); setsockopt(S, SOL_SOCKET, SO_SNDBUF, (char*)&bs, sizeof bs);
   atexit(keluarM); bool nyala = false; while (terima()) { if (!pn) continue; if (!nyala && pesan[0] != 'O') { E_init(); nyala = true; } if (pesan[0] == 'Q') break; if (!layani()) { lapor("jawaban gagal %c %d", pesan[0], galatS()); break; } }
   lapor("sambungan selesai %d", galatS());
   if (dimuat) { if (glSiap) glKini(); if (hwSiap && hw.context_destroy) hw.context_destroy(); E_unload_game(); E_deinit(); } jawab(1, 0, 0); fflush(0);
