@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p keluar unduh; npm install --no-audit --no-fund >/dev/null; python -m pip install -q ziglang==0.17.1; bash mesin/rakit.sh >/dev/null
           V=v$(node -p "JSON.parse(require('fs').readFileSync('app/package.json')).version.replace(/\.0$/,'')"); gh release download $V -p '*Windows*.exe' -D unduh || gh release download v5.6 -p '*Windows*.exe' -D unduh; unduh/*.exe //S
-          M="$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin"; cp mesin/hasil/gs-mesin-win32-x64.exe "$M/gs-mesin.exe"; cp ../docs/emu/{main,kerja,suara}.js "$M/../app.asar.unpacked/emu/"; gh release download -R pal1000/mesa-dist-win -p "*-release-msvc.7z" -D mesa; 7z x -y -omesa mesa/*.7z x64 >/dev/null; cp mesa/x64/{opengl32,libgallium_wgl}.dll "$M/"; cp mesa/x64/{opengl32,libgallium_wgl}.dll "$M/inti/"
+          M="$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin"; cp mesin/hasil/gs-mesin-win32-x64.exe "$M/gs-mesin.exe"; gh release download -R pal1000/mesa-dist-win -p "*-release-msvc.7z" -D mesa; 7z x -y -omesa mesa/*.7z x64 >/dev/null; cp mesa/x64/{opengl32,libgallium_wgl}.dll "$M/"; cp mesa/x64/{opengl32,libgallium_wgl}.dll "$M/inti/"
           export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5 KONSOL=$(head -1 uji/coba.txt | tr -d '\r'); eval "$(sed -n 2p uji/coba.txt | tr -d '\r')"; node uji/uji.mjs "$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe" coba || true
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
