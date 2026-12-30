@@ -1,0 +1,58 @@
+name: Mac dan Windows
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: desktop
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, arch: arm64}
+          - {os: macos-15-intel, arch: x64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: {run: {working-directory: desktop}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-audit --no-fund
+      - run: node rakit.mjs darwin ${{ matrix.arch }}
+      - run: pip3 install --break-system-packages ds_store && python3 dmg.py ${{ matrix.arch }}
+      - name: Uji
+        run: |
+          ditto "hasil/Gaming Sanctuary-darwin-${{ matrix.arch }}/Gaming Sanctuary.app" "$HOME/Applications/Gaming Sanctuary.app"
+          node uji/uji.mjs "$HOME/Applications/Gaming Sanctuary.app/Contents/MacOS/Gaming Sanctuary" mac-${{ matrix.arch }}
+      - if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          V=$(node -p "require('./app/package.json').version.replace(/\.0$/,'')")
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --prerelease --title "Gaming Sanctuary $V" --notes "Mac dan Windows. (c) 2026 Hamza Agung Sedayu." || true
+          gh release upload "v$V" keluar/* --clobber
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: {run: {working-directory: desktop, shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install --no-audit --no-fund
+      - run: node rakit.mjs win32 x64
+      - run: choco install nsis -y --no-progress >/dev/null; mkdir -p keluar; "/c/Program Files (x86)/NSIS/makensis.exe" -V2 "-DV=$(node -p "require('./app/package.json').version.replace(/\.0$/,'')")" pasang.nsi
+      - name: Uji
+        run: |
+          F=$(ls keluar/*.exe); cp "$F" /tmp/p.exe; /tmp/p.exe //S
+          node uji/uji.mjs "$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe" windows
+      - if: always()
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          V=$(node -p "require('./app/package.json').version.replace(/\.0$/,'')")
+          gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" --prerelease --title "Gaming Sanctuary $V" --notes "Mac dan Windows. (c) 2026 Hamza Agung Sedayu." || true
+          gh release upload "v$V" keluar/* --clobber

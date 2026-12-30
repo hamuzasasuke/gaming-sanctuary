@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gaming Sanctuary</title><link rel="stylesheet" href="app.css"><script src="i18n.js"></script></head><body><div id="boot"><svg viewBox="0 0 108 108" class="logo" aria-hidden="true"><path fill="#F2B33D" d="M54 14c-18 9-27 22-27 39v31h54V53c0-17-9-30-27-39z"/><path fill="#0F1C23" d="M54 24c-13 7-19 17-19 30v30h38V54c0-13-6-23-19-30z"/><path fill="#FFD98A" d="M54 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path fill="#F4EBDA" d="M37 60h34c10 0 16 7 17 17 1 9-2 15-7 15-6 0-8-8-14-8H41c-6 0-8 8-14 8-5 0-8-6-7-15 1-10 7-17 17-17z"/><path fill="#17303B" d="M35 66h5v5h5v5h-5v5h-5v-5h-5v-5h5z"/><circle cx="67" cy="76" r="3.600" fill="#D8573C"/><circle cx="75" cy="70" r="3.600" fill="#2C8C89"/></svg>
+<b>Gaming Sanctuary</b><i><u></u></i><small>© 2026 Hamza Agung Sedayu</small></div>
+<script>try{var bt=window.Native&&Native.get("boot");if(bt==="off")document.getElementById("boot").remove()}catch(e){}</script>
+<div id="app">
+<div class="page" id="p-home"></div>
+<div class="page" id="p-find" hidden>
+<header><div class="find"><svg class="i"><use href="#i-find"/></svg><input id="q" type="text" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Judul, series, publisher, genre" aria-label="Kata kunci"><button class="ico" id="clr" aria-label="Hapus kata kunci" hidden><svg class="i"><use href="#i-x"/></svg></button></div>
+<div class="row scope" id="scope"></div><div class="row" id="flt"></div></header><main id="list"></main></div>
+<div class="page" id="p-arc" hidden></div>
+<div class="page" id="p-main" hidden></div>
+<div class="page" id="p-rank" hidden><header class="rh"><h1>Peringkat</h1><div class="row scope" id="rsrc"></div><div class="row" id="rflt"></div></header><main id="rlist"></main></div>
+<div class="page" id="p-fav" hidden></div>
+<nav id="nav"><button data-t="home"><svg class="i"><use href="#i-home"/></svg>Beranda</button><button data-t="find"><svg class="i"><use href="#i-find"/></svg>Cari</button><button data-t="arc"><svg class="i"><use href="#i-arc"/></svg>Arcade</button><button data-t="main" class="nmk"><svg class="i"><use href="#i-now"/></svg>Mainkan</button><button data-t="rank"><svg class="i"><use href="#i-rank"/></svg>Peringkat</button><button data-t="fav"><svg class="i"><use href="#i-col"/></svg>Koleksi</button></nav></div>
+<div id="fs" hidden></div>
+<div id="ts" role="status"></div><div id="crt" hidden></div>
+<div id="pv" hidden><img alt=""><p></p></div>
+<div id="msg" role="status" hidden></div>
+<div id="sh"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol>
+<symbol id="i-fav" viewBox="0 0 24 24"><path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.500 2.400C20.500 15.600 12 20.500 12 20.500z"/></symbol>
+<symbol id="i-rank" viewBox="0 0 24 24"><path d="M9 20V5h6v15M3 20v-9h6M15 13h6v7M2.500 20h19"/></symbol>
+<symbol id="i-col" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM8 6h4v14H8zM13.500 6.500l3.800-1 3.700 13.500-3.800 1z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
+<symbol id="i-done" viewBox="0 0 24 24"><path d="M6 21V4M6 4.500h12l-3 4 3 4H6"/></symbol>
+<symbol id="i-arc" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><path d="M12 8v7M4 20v-5h16v5zM17 15v-2"/></symbol>
+<symbol id="i-now" viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5.500c-.3 3.500-1.500 5.500-3.200 5.500-1.800 0-2.300-2.500-4-2.500H9.200c-1.700 0-2.200 2.500-4 2.500C3.500 18 2.300 16 2 12.500A5 5 0 0 1 7 7zM7.500 10v4M5.500 12h4M15.500 11.500h.01M18 13h.01"/></symbol>
+<symbol id="i-want" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4.500L6 21z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 4.500 3.800 4.800M17 6h3.500c0 3-1.500 4.500-3.800 4.800M12 14v4M8 20.500h8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.700 5.800 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3.100 1.200-6.200L3 9.600l6.300-.8z"/></symbol>
+<symbol id="i-sword" viewBox="0 0 24 24"><path d="M20 4L9 15M20 4v4M20 4h-4M5 13l6 6M7.500 16.500L4 20M4 4l5 5M15 15l5 5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v8h14v-8"/></symbol>
+<symbol id="i-shelf" viewBox="0 0 24 24"><path d="M3 10.500h18M3 20.500h18M5 10.500V4h3.500v6.500M8.500 10.500V5.500H12v5M14 20.500V14h3.500v6.500M17.500 20.500v-5H20"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 16l5-5 4 4 2.500-2.500L20 17"/><circle cx="15" cy="9" r="1.500"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-1.500V19c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V4.500C17 4 14 4.500 12 6zM12 6v14.500"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></symbol>
+<symbol id="i-flag2" viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5l7 7-7 7z"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><path d="M3.500 7.500l8-2 3 12.500-8 2zM13 5h7.500v13H16"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5 3.200c-1 .5-1.500 1.200-1.500 2.300M12 18.500h.01"/></symbol>
+<symbol id="i-gl" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-gr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-gd" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+<symbol id="i-gh" viewBox="0 0 24 24"><path d="M12 3v12M6 9l6 6 6-6M5 20h14"/></symbol>
+<symbol id="i-gt" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/></symbol>
+<symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="11" cy="14" r="6.500"/><path d="M15.500 9.500L19 6M19 6h2M19 6V4"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18h16l1-10-5 4-4-7-4 7-5-4z"/></symbol>
+<symbol id="i-spk" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v7H4zM14 4h6v7h-6zM4 15h6v5H4zM14 15h6v5h-6z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h3M11 6h9M4 12h3M11 12h9M4 18h3M11 18h9"/></symbol>
+</defs></svg>
+<script src="data.js"></script><script src="boot.js"></script><script src="rank.js"></script><script src="box.js"></script><script src="audio.js"></script><script src="app.js"></script><script src="games.js"></script><script src="party.js"></script><script src="cards.js"></script><script src="board2.js"></script><script src="aksi.js"></script><script src="teka.js"></script><script src="mainkan.js"></script><script src="tv.js"></script><script src="desktop.js"></script></body></html>
