@@ -28,5 +28,7 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           V=v$(node -p "JSON.parse(require('fs').readFileSync('app/package.json')).version.replace(/\.0$/,'')")
+          # versi yang sudah ditandatangani tidak boleh ditimpa: hasil rakitan ulang masuk ke rilis uji
+          S=$(node -p "try{JSON.parse(JSON.parse(require('fs').readFileSync('../docs/update/cangkang.json')).isi).berkas['${{ matrix.j == 'windows' && 'win-x64' || 'mac-arm64' }}']?'v'+JSON.parse(JSON.parse(require('fs').readFileSync('../docs/update/cangkang.json')).isi).v:''}catch(e){''}"); [ "$S" = "$V" ] && V=uji
           gh release view $V >/dev/null 2>&1 || gh release create $V --prerelease --title "Gaming Sanctuary ${V#v}" --notes "Mac dan Windows. (c) 2026 Hamza Agung Sedayu." || true
           gh release upload $V keluar/* --clobber
