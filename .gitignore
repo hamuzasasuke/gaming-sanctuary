@@ -1,0 +1,9 @@
+node_modules/
+hasil/
+keluar/
+isi_dmg/
+desktop/app/web/
+desktop/app/awal.dbgame
+*.jks
+*.p12
+*.pem

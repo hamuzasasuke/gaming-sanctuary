@@ -1,0 +1,15 @@
+GAMING SANCTUARY 5.4 UNTUK MAC
+(c) 2026 Hamza Agung Sedayu. Hak cipta dilindungi.
+
+CARA MEMASANG
+1. Seret Gaming Sanctuary ke folder Applications.
+2. Buka Gaming Sanctuary dari folder Applications.
+
+KALAU MACOS MENOLAK MEMBUKANYA (hanya saat pertama kali)
+Aplikasi ini belum terdaftar di Apple, jadi macOS memberi peringatan.
+1. Tutup peringatannya. Jangan pilih "Move to Trash" atau "Pindahkan ke Tong Sampah".
+2. Buka System Settings (Pengaturan Sistem), lalu Privacy & Security (Privasi & Keamanan).
+3. Gulir ke bawah sampai muncul nama Gaming Sanctuary, lalu klik Open Anyway (Tetap Buka).
+4. Masukkan kata sandi Mac Anda, lalu buka lagi aplikasinya.
+
+Butuh macOS 13 Ventura atau yang lebih baru.
