@@ -1,0 +1,16 @@
+3ds azahar 3ds 3ds/contoh.3dsx gs_vulkan=1 citra_graphics_api=Vulkan citra_resolution_factor=2
+psp-vk ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544
+psp-gl ppsspp psp psp/contoh.elf ppsspp_backend=auto ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544
+psp-gl-ir ppsspp psp psp/contoh.elf ppsspp_backend=auto ppsspp_cpu_core=Interpreter ppsspp_internal_resolution=960x544
+psp-vk-ir ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=Interpreter ppsspp_internal_resolution=960x544
+psp-sw ppsspp psp psp/contoh.elf ppsspp_backend=none ppsspp_cpu_core=JIT
+n64-gl mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-cpucore=dynamic_recompiler mupen64plus-43screensize=640x480 mupen64plus-EnableFBEmulation=True
+n64-gl-ir mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-cpucore=cached_interpreter mupen64plus-43screensize=640x480 mupen64plus-EnableFBEmulation=True
+n64-pdp mupen64plus_next n64 n64/contoh.z64 gs_vulkan=1 mupen64plus-rdp-plugin=parallel mupen64plus-rsp-plugin=parallel mupen64plus-cpucore=dynamic_recompiler
+n64-ang mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=angrylion mupen64plus-rsp-plugin=hle mupen64plus-cpucore=dynamic_recompiler
+ps2-gl pcsx2 ps2 - pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=OpenGL pcsx2_upscale_multiplier=2x
+ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x
+ps2-pgs pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=paraLLEl-GS
+ps2-sw pcsx2 ps2 - pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Software_(SW)
+dc-gl flycast dc dc/contoh.elf reicast_hle_bios=enabled reicast_threaded_rendering=enabled
+gc-gl dolphin gc gc/contoh.dol dolphin_efb_scale=2
