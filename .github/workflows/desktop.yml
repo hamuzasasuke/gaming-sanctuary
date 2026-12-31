@@ -1,7 +1,7 @@
 name: Mac dan Windows
 on:
   push:
-    branches: [main]
+    branches: [main, coba]
     paths: ['desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 permissions:
