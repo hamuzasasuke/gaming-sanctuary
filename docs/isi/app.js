@@ -54,10 +54,11 @@ function burl(c,big){if(c[0]==='~')c=c.slice(1);var a=c.slice(1),u,x=true,w=big?
   else if(c[0]==='P'){u='https://raw.githubusercontent.com/xlenore/psx-covers/main/covers/default/'+a+'.jpg';x=false}
   else if(c[0]==='Q')u='https://raw.githubusercontent.com/xlenore/ps2-covers/main/covers/default/'+a+'.jpg';
   else if(c[0]==='S'){u='https://cdn.cloudflare.steamstatic.com/steam/apps/'+a+'/library_600x900.jpg';x=!big}
+  else if(c[0]==='A')u='https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+a;
   else if(c[0]==='N'){u='https://img-eshop.cdn.nintendo.net/i/'+a+'.jpg';x=false}
   else{var p=a.split('|');u='https://raw.githubusercontent.com/libretro-thumbnails/'+(/^\d+$/.test(p[0])?BX0.p[+p[0]]:p[0])+'/master/Named_Boxarts/'+e(p[1])+'.png'}
   return x?['https://wsrv.nl/?url='+e(u.slice(8))+'&w='+w+'&we&output=webp&q=80',u]:[u]}
-var BSRC={W:'Wikipedia',V:'Wikipedia',G:'GameTDB',P:'PSX Covers',Q:'PS2 Covers',S:'Steam',N:'Nintendo eShop',L:'Libretro Thumbnails'};
+var BSRC={W:'Wikipedia',V:'Wikipedia',G:'GameTDB',P:'PSX Covers',Q:'PS2 Covers',S:'Steam',A:'Steam',N:'Nintendo eShop',L:'Libretro Thumbnails'};
 function bget(c,big,cb){var k=(big?'b':'s')+c;if(BP[k]){cb(BP[k]);return}if(BF[k]){BF[k].push(cb);return}BF[k]=[cb];
   if(H&&H.box)H.box(k,burl(c,big).join('\n'),big?1200:420);else window.boxOk(k,burl(c,big)[0])}
 window.boxOk=function(k,p){var L=BF[k]||[];delete BF[k];if(p&&p!=='tunda'&&p!=='lagi')BP[k]=p;L.forEach(function(f){f(p)})};
@@ -212,11 +213,12 @@ function home(){
   var b='';for(var y=YA;y<=YB;y++)b+='<i data-y="'+y+'" style="height:'+Math.max(3,Math.round((yc[y]||0)/YM*100))+'%"></i>';
   $('p-home').innerHTML='<div class="top"><h1>Gaming Sanctuary</h1><button class="lvc" data-pf="1" id="lvc" aria-label="Profil dan level"></button><button class="ico" data-set="1" aria-label="Pengaturan dan update">'+ico('set')+'</button></div>'+
   '<div class="dev"><button class="lcd" id="lcd"><small id="l1"></small><strong id="l2"></strong><small id="l3"></small></button><div class="ld" id="ld"><b></b><b></b><b></b><b></b></div><div class="pad"><div class="dp"><button data-key="u" aria-label="Pilihan sebelumnya"></button><button data-key="l" aria-label="Layar sebelumnya"></button><button data-key="r" aria-label="Layar berikutnya"></button><button data-key="d" aria-label="Pilihan berikutnya"></button></div><div class="ab"><button class="bigb bb" data-op1="1">Buka</button><button class="bigb" data-r="1">Acak</button></div></div></div>'+(H&&H.mac?'<div class="kh"><span><kbd>\u2190</kbd><kbd>\u2191</kbd><kbd>\u2193</kbd><kbd>\u2192</kbd><i>Pilih</i></span><span><kbd>B</kbd><i>Buka</i></span><span><kbd>A</kbd><i>Acak</i></span></div>':'')+'<div id="hx"></div>'+
-  '<h2>Rak konsol dan PC</h2><div class="seg scr" id="fam">'+FM.filter(function(x){return D.cons.some(function(_,k){return fam(k)===x[0]})}).map(function(x){return '<button data-m="'+x[0]+'" class="'+(x[0]===fm?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div><div class="hs" id="shelf">'+shelf()+'</div>'+
   '<h2>Peringkat teratas</h2><div class="hs">'+(TOP=TOP||ranked('all').slice(0,12)).map(function(x,n){return '<button class="tp" data-i="'+x.i+'">'+cover(x.i)+'<span class="tn">'+(n+1)+'</span><b>'+esc(D.t[x.i])+'</b><i>'+dec(x.v)+'</i></button>'}).join('')+'<button class="tp all" data-t="rank">Lihat semua</button></div>'+
-  '<h2>Linimasa</h2><div class="tl"><div class="bars" id="bars">'+b+'</div><div class="ax"><span>'+YA+'</span><span>'+Math.round((YA+YB)/2)+'</span><span>'+YB+'</span></div><div class="tlr"><div id="tlt">Geser jari di grafik untuk memilih tahun</div><button class="sb" id="tlb" data-yy="1" hidden>Lihat</button></div></div>'+
+  '<div id="hk"></div><div id="ht"></div>'+
   '<h2>Series pilihan</h2><div class="hs">'+SHOW.map(function(s){var a=ss[s],k=a.length;return '<button class="ser" data-sr="'+s+'"><span class="fan">'+cover(a[k>>1])+cover(a[k-1])+cover(a[0])+'</span><b>'+esc(D.sL[s])+'</b><i>'+fmt(k)+' game</i></button>'}).join('')+'</div>'+
-  '<h2>Genre</h2><div class="gg">'+Object.keys(gc).sort(function(a,b){return gc[b]-gc[a]}).slice(0,16).map(function(g){return '<button class="gen" data-g="'+esc(g)+'"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="'+hue(hash(g+'x'))+'"/>'+art(motif([g]),hash(g),60,60)+'</svg><span><b>'+esc(g)+'</b><i>'+fmt(gc[g])+'</i></span></button>'}).join('')+'</div>';
+  '<h2>Linimasa</h2><div class="tl"><div class="bars" id="bars">'+b+'</div><div class="ax"><span>'+YA+'</span><span>'+Math.round((YA+YB)/2)+'</span><span>'+YB+'</span></div><div class="tlr"><div id="tlt">Geser jari di grafik untuk memilih tahun</div><button class="sb" id="tlb" data-yy="1" hidden>Lihat</button></div></div>'+
+  '<h2>Rak konsol dan PC</h2><div class="seg scr" id="fam">'+FM.filter(function(x){return D.cons.some(function(_,k){return fam(k)===x[0]})}).map(function(x){return '<button data-m="'+x[0]+'" class="'+(x[0]===fm?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div><div class="hs" id="shelf">'+shelf()+'</div>'+
+  '<h2>Genre</h2><div class="gg">'+Object.keys(gc).sort(function(a,b){return gc[b]-gc[a]}).slice(0,16).map(function(g){return '<button class="gen" data-g="'+esc(g)+'"><svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="'+hue(hash(g+'x'))+'"/>'+art(motif([g]),hash(g),60,60)+'</svg><span><b>'+esc(g)+'</b><i>'+fmt(gc[g])+'</i></span></button>'}).join('')+'</div>'+'<div id="hu"></div>';
   drag();hx()}
 function drag(){var el=$('bars'),a=null;
   var at=function(e){var r=el.getBoundingClientRect(),n=YB-YA+1;return YA+Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/r.width*n)))};
@@ -564,11 +566,32 @@ window.onShake=function(){if(fsOn||mode||!$('pv').hidden||rolling)return;if(tab!
 function hx(){var e=$('hx');if(!e)return;var K=kidx(),h='',d=GX.day&&GX.day.d===today(),now=Object.keys(ST).filter(function(k){return ST[k]===3&&K[k]!==undefined}).map(function(k){return K[k]});
   h+='<button class="dayc" data-ar="day"><span><b>Tantangan harian</b>'+(d?'Selesai, '+GX.day.b+' dari 5 benar':'5 soal menunggu Anda')+'</span><span class="dn"><strong>'+streak()+'</strong>hari beruntun</span></button>';
   if(GSX.tv)h+=GSX.tv.kartu();
-  if(now.length)h+='<h2>Sedang dimainkan</h2>'+hs(now.slice(0,20),function(i){return esc(ci(D.con[i])[0])});
-  var fy=forYou();h+=fy?'<h2>Untuk Anda</h2>'+hs(fy,sc1):'';
+  var u='',z='';if(now.length)u+='<h2>Sedang dimainkan</h2>'+hs(now.slice(0,20),function(i){return esc(ci(D.con[i])[0])});
+  var fy=forYou();u+=fy?'<h2>Untuk Anda</h2>'+hs(fy,sc1):'';
   var md=today().slice(4),y=+today().slice(0,4),T=[],seen={};for(var i=0;i<N;i++)if(D.d[i].length===10&&D.d[i].slice(4)===md)T.push(i);T.sort(function(a,b){return (rk(b)[0]||0)-(rk(a)[0]||0)});T=T.filter(function(i){var t=titles()[i];if(seen[t])return false;return seen[t]=1}).slice(0,14);
-  if(T.length)h+='<h2>Rilis pada tanggal ini</h2>'+hs(T,function(i){var n=y-+D.d[i].slice(0,4);return n>0?n+' tahun lalu':'Hari ini'});
-  e.innerHTML=h;lvchip();lcd()}
+  if(T.length)z+='<h2>Rilis pada tanggal ini</h2>'+hs(T,function(i){var n=y-+D.d[i].slice(0,4);return n>0?n+' tahun lalu':'Hari ini'});
+  e.innerHTML=h;$('ht').innerHTML=z;$('hu').innerHTML=u;hkIsi();lvchip();lcd()}
+// ---------- 6.0: Upcoming Release. Daftar bawaan di akan.js, lalu diperbarui sendiri dari jadwal.json di situs pembaruan
+// akan: [[tanggal, judul, [konsol], genre, developer, publisher, kode sampul], ...]; nilai: {"Konsol|Judul|Tanggal": [gabungan, Metacritic, GameRankings, OpenCritic, rekomendasi, "media", nilai, ...]}
+var JDW=null,AKL=[];
+function jdwSah(o){return o&&o.fmt==='gsjadwal1'&&+o.ver>0&&Array.isArray(o.akan)?o:null}
+function jdwPakai(){var a=jdwSah(window.AKAN),b=null;try{b=jdwSah(JSON.parse(get('jdw')||'null'))}catch(e){}JDW=b&&(!a||b.ver>=a.ver)?b:a;if(JDW)jdwNilai(JDW.nilai)}
+function jdwNilai(o){if(!o||typeof o!=='object'||!RD.r.length)return;var K=Object.keys(o),J={},n=0;if(!K.length)return;K.forEach(function(k){J[k.split('|')[1]]=1});
+  for(var i=0;i<N;i++)if(J[D.t[i]]===1){var v=o[D.cons[D.con[i]]+'|'+D.t[i]+'|'+D.d[i]],b=v?base(i):-1;if(b<0||!Array.isArray(v)||v.length<5||v.length>200||!v.every(function(x,k){return k>4&&k%2?typeof x==='string'&&x.length<60:typeof x==='number'&&x>=0&&x<=(k?100:1000)}))continue;
+    RD.r[b]=v.map(function(x,k){if(k<5||k%2===0)return x;var m=RD.m.indexOf(x);if(m<0)m=RD.m.push(x)-1;return m});n++}
+  if(n)TOP=PO=PL=null}
+window.onJadwal=function(s){var o=null;try{o=jdwSah(JSON.parse(s))}catch(e){}if(!o||JDW&&o.ver<=JDW.ver)return;put('jdw',JSON.stringify(o));jdwPakai();if(tab==='home'&&$('p-home').scrollTop<200&&!$('sh').classList.contains('open'))home();else hkIsi()};
+function akList(){var t=today(),ada={};return (JDW?JDW.akan:[]).filter(function(a){return Array.isArray(a)&&/^\d{4}-\d\d-\d\d$/.test(a[0])&&a[0]>t&&typeof a[1]==='string'&&a[1].length<200&&Array.isArray(a[2])&&(a[2]=a[2].filter(function(c){return D.cons.indexOf(c)>=0})).length&&!ada[a[0]+a[1]]&&(ada[a[0]+a[1]]=1)}).sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0})}
+function akCover(a){var c=ci(D.cons.indexOf(a[2][0])),h=hash(a[1]),b=/^(S\d{2,9}|A\d{2,9}\/[\w\/]{5,90}\.(jpg|png)|N[\w-]{8,60}|W[ec][\w\/.%()',!&+-]{5,200})$/.test(a[6]||'')?a[6]:'',g=String(a[3]||'').split(', ');
+  return '<span class="cv"'+(b?' data-b="'+esc(b)+'"':'')+' style="--cb:'+hue(h)+'"><svg viewBox="0 0 60 94" aria-hidden="true"><rect width="60" height="94" fill="'+hue(h)+'"/><svg y="14" width="60" height="80" viewBox="0 0 60 80">'+art(motif(g),h,60,80)+'</svg></svg><svg class="bn" viewBox="0 0 60 14" aria-hidden="true"><rect width="60" height="14" fill="'+c[1]+'"/>'+(c[2]==='k'?'<path stroke="#000" stroke-opacity=".28" stroke-width="1.500" d="M46 3v8M50 3v8M54 3v8"/>':'<circle cx="51" cy="7" r="3.800" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.300"/>')+'<text x="4" y="11" font-family="Px,monospace" font-size="14" fill="#fff">'+esc(c[0])+'</text></svg></span>'}
+function akHari(a){return Math.round((Date.parse(a[0])-Date.parse(today()))/864e5)}
+function akKartu(a,n){return '<button class="tp" data-ak="'+n+'">'+akCover(a)+'<b translate="no">'+esc(a[1])+'</b><i>'+date(a[0])+'</i></button>'}
+function hkIsi(){var e=$('hk');if(!e)return;AKL=akList();e.innerHTML=AKL.length?'<h2 translate="no">Upcoming Release</h2><div class="hs">'+AKL.slice(0,20).map(akKartu).join('')+(AKL.length>20?'<button class="tp all" data-ak="all">Lihat semua</button>':'')+'</div>':''}
+function akBuka(n){mode='set';if(n==='all'){var b='',h='';AKL.forEach(function(a,k){var m=a[0].slice(0,7);if(m!==b){h+=(b?'</div>':'')+'<div class="sub">'+date(m)+'</div><div class="akg">';b=m}h+=akKartu(a,k)});open('<h3 translate="no">Upcoming Release</h3><div class="body">'+h+(b?'</div>':'')+'</div><div class="foot"><button class="btn p" data-a="x">Tutup</button></div>');return}
+  var a=AKL[+n];if(!a)return;var j=akHari(a),r=function(l,v){return v?'<dt>'+l+'</dt><dd translate="no">'+esc(v)+'</dd>':''};
+  open('<h3 translate="no">'+esc(a[1])+'</h3><div class="body akd"><div class="akh">'+akCover(a)+'<div><b>'+date(a[0])+'</b><p>'+(j===1?'Rilis besok':fmt(j)+' hari lagi')+'</p></div></div><dl>'+r('Konsol',a[2].join(', '))+r('Genre',a[3])+r('Developer',a[4])+r('Publisher',a[5])+'</dl><p class="wl mu">Tanggal rilis bisa berubah sewaktu-waktu.</p></div><div class="foot">'+(H&&H.tube?'<button class="btn" data-akt="'+(+n)+'" translate="no">Trailer</button>':'')+'<button class="btn p" data-a="x">Tutup</button></div>')}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ak],[data-akt]');if(!b)return;sfx('tap');if(b.dataset.akt!==undefined){var a=AKL[+b.dataset.akt];if(a)H.tube(a[1]+' official trailer');return}akBuka(b.dataset.ak)});
+jdwPakai();if(H&&H.jadwal)setTimeout(function(){H.jadwal()},3500);
 // ---------- urutan hasil pencarian
 var SO=[['','Series lalu tanggal'],['v','Nilai tertinggi'],['n','Terbaru'],['o','Terlama'],['t','Judul A sampai Z'],['m','Nilai saya']];
 function sorted(r){var s=S.sort;if(!s)return r;var f={v:function(a,b){return (rk(b)[0]||0)-(rk(a)[0]||0)},n:function(a,b){return D.d[a]<D.d[b]?1:D.d[a]>D.d[b]?-1:0},o:function(a,b){return !D.d[a]?1:!D.d[b]?-1:D.d[a]<D.d[b]?-1:D.d[a]>D.d[b]?1:0},t:function(a,b){return titles()[a]<titles()[b]?-1:1},m:function(a,b){return (RT[fk(b)]||0)-(RT[fk(a)]||0)}}[s];return r.sort(function(a,b){return f(a,b)||a-b})}
