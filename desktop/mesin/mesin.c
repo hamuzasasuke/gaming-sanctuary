@@ -63,7 +63,7 @@ static bool sambung(const char* p) { void* h = pbuka(p); if (!h) return false;
 #define GA
 #endif
 enum { G_TEX = 0x0DE1, G_FBO = 0x8D40, G_RFBO = 0x8CA8, G_DFBO = 0x8CA9, G_RB = 0x8D41, G_C0 = 0x8CE0, G_DS = 0x821A, G_D24S8 = 0x88F0, G_RGBA8 = 0x8058, G_RGBA = 0x1908, G_BGRA = 0x80E1, G_UB = 0x1401, G_VENDOR = 0x1F00, G_REND = 0x1F01, G_VER = 0x1F02, G_SC = 0x0C11, G_PPB = 0x88EB };
-#define GL(X) X(void, GenTextures, (int, unsigned*)) X(void, BindTexture, (unsigned, unsigned)) X(void, TexImage2D, (unsigned, int, int, int, int, int, unsigned, unsigned, const void*)) X(void, TexParameteri, (unsigned, unsigned, int)) X(void, GenFramebuffers, (int, unsigned*)) X(void, BindFramebuffer, (unsigned, unsigned)) X(void, FramebufferTexture2D, (unsigned, unsigned, unsigned, unsigned, int)) X(void, GenRenderbuffers, (int, unsigned*)) X(void, BindRenderbuffer, (unsigned, unsigned)) X(void, RenderbufferStorage, (unsigned, unsigned, int, int)) X(void, FramebufferRenderbuffer, (unsigned, unsigned, unsigned, unsigned)) X(unsigned, CheckFramebufferStatus, (unsigned)) X(void, BlitFramebuffer, (int, int, int, int, int, int, int, int, unsigned, unsigned)) X(void, ReadPixels, (int, int, int, int, unsigned, unsigned, void*)) X(const unsigned char*, GetString, (unsigned)) X(void, Disable, (unsigned)) X(void, Enable, (unsigned)) X(unsigned char, IsEnabled, (unsigned)) X(void, Finish, (void)) X(void, PixelStorei, (unsigned, int)) X(void, ReadBuffer, (unsigned)) X(void, DrawBuffers, (int, const unsigned*)) X(void, BindBuffer, (unsigned, unsigned)) X(void, GetIntegerv, (unsigned, int*)) X(unsigned, GetError, (void)) X(void, ClearColor, (float, float, float, float)) X(void, Clear, (unsigned)) X(void, Viewport, (int, int, int, int)) X(void, ColorMask, (unsigned char, unsigned char, unsigned char, unsigned char))
+#define GL(X) X(void, GenTextures, (int, unsigned*)) X(void, BindTexture, (unsigned, unsigned)) X(void, TexImage2D, (unsigned, int, int, int, int, int, unsigned, unsigned, const void*)) X(void, TexParameteri, (unsigned, unsigned, int)) X(void, GenFramebuffers, (int, unsigned*)) X(void, BindFramebuffer, (unsigned, unsigned)) X(void, FramebufferTexture2D, (unsigned, unsigned, unsigned, unsigned, int)) X(void, GenRenderbuffers, (int, unsigned*)) X(void, BindRenderbuffer, (unsigned, unsigned)) X(void, RenderbufferStorage, (unsigned, unsigned, int, int)) X(void, FramebufferRenderbuffer, (unsigned, unsigned, unsigned, unsigned)) X(unsigned, CheckFramebufferStatus, (unsigned)) X(void, BlitFramebuffer, (int, int, int, int, int, int, int, int, unsigned, unsigned)) X(void, ReadPixels, (int, int, int, int, unsigned, unsigned, void*)) X(const unsigned char*, GetString, (unsigned)) X(void, BufferData, (unsigned, ptrdiff_t, const void*, unsigned)) X(void, GenBuffers, (int, unsigned*)) X(void*, MapBufferRange, (unsigned, ptrdiff_t, ptrdiff_t, unsigned)) X(unsigned char, UnmapBuffer, (unsigned)) X(void, Disable, (unsigned)) X(void, Enable, (unsigned)) X(unsigned char, IsEnabled, (unsigned)) X(void, Finish, (void)) X(void, PixelStorei, (unsigned, int)) X(void, ReadBuffer, (unsigned)) X(void, DrawBuffers, (int, const unsigned*)) X(void, BindBuffer, (unsigned, unsigned)) X(void, GetIntegerv, (unsigned, int*)) X(unsigned, GetError, (void)) X(void, ClearColor, (float, float, float, float)) X(void, Clear, (unsigned)) X(void, Viewport, (int, int, int, int)) X(void, ColorMask, (unsigned char, unsigned char, unsigned char, unsigned char))
 #define D(r, n, a) static r (GA* g##n) a;
 GL(D)
 #undef D
@@ -90,12 +90,13 @@ static bool glBuat(int inti, int ma, int mi) { glLib = pbuka("libEGL.so.1"); if 
   edpy = pd(0x31DD, 0, 0); if (!edpy || !in(edpy, 0, 0) || !api(0x30A2)) return false; int ca[] = {0x3033, 0, 0x3040, 8, 0x3038}, n = 0; void* c = 0; cc(edpy, ca, &c, 1, &n); int V[][2] = {{ma, mi}, {4, 5}, {4, 3}, {3, 3}}; for (int i = 0; i < 4 && !ectx; i++) { int a[] = {0x3098, V[i][0], 0x30FB, V[i][1], 0x30FD, inti ? 1 : 2, 0x3038}; if (V[i][0] >= 3) ectx = ctx(edpy, n ? c : 0, 0, a); } return ectx && eMake(edpy, 0, 0, ectx); }
 static void glKini(void) { if (ectx) eMake(edpy, 0, 0, ectx); }
 #endif
-static struct retro_hw_render_callback hw; static bool adaHw, glSiap, hwSiap; static unsigned fbo, ftex, frb, bfbo, btex; static int fw, fh, bw, bh;
+static struct retro_hw_render_callback hw; static bool mati, hwVk, mauVk; static int mw, mh; static bool adaHw, glSiap, hwSiap; static unsigned fbo, ftex, frb, bfbo, btex; static int fw, fh, bw, bh;
 static uintptr_t RETRO_CALLCONV hwFbo(void) { return fbo; }
 static void ukuranFbo(int w, int h) { if (!glSiap || (w <= fw && h <= fh)) return; if (w < fw) w = fw; if (h < fh) h = fh; fw = w; fh = h; if (!fbo) { gGenFramebuffers(1, &fbo); gGenTextures(1, &ftex); gGenRenderbuffers(1, &frb); }
   gBindTexture(G_TEX, ftex); gTexImage2D(G_TEX, 0, G_RGBA8, w, h, 0, G_RGBA, G_UB, 0); gTexParameteri(G_TEX, 0x2801, 0x2601); gTexParameteri(G_TEX, 0x2800, 0x2601); gTexParameteri(G_TEX, 0x2802, 0x812F); gTexParameteri(G_TEX, 0x2803, 0x812F); gBindTexture(G_TEX, 0); gBindRenderbuffer(G_RB, frb); gRenderbufferStorage(G_RB, G_D24S8, w, h); gBindRenderbuffer(G_RB, 0);
   gBindFramebuffer(G_FBO, fbo); gFramebufferTexture2D(G_FBO, G_C0, G_TEX, ftex, 0); if (hw.depth || hw.stencil) gFramebufferRenderbuffer(G_FBO, G_DS, G_RB, frb); unsigned s = gCheckFramebufferStatus(G_FBO); if (s != 0x8CD5) lapor("fbo %x", s); gViewport(0, 0, w, h); gClearColor(0, 0, 0, 1); gClear(0x4000 | 0x100 | 0x400); }
-static bool mintaHw(struct retro_hw_render_callback* c) { int t = c->context_type; if (t != RETRO_HW_CONTEXT_OPENGL && t != RETRO_HW_CONTEXT_OPENGL_CORE) return false; int inti = t == RETRO_HW_CONTEXT_OPENGL_CORE, ma = c->version_major, mi = c->version_minor; if (ma < 3) { ma = 3; mi = 3; }
+#include "vk.h"
+static bool mintaHw(struct retro_hw_render_callback* c) { int t = c->context_type; if (t == RETRO_HW_CONTEXT_VULKAN) { if (!mauVk) return false; hw = *c; adaHw = hwVk = true; return true; } hwVk = false; if (t != RETRO_HW_CONTEXT_OPENGL && t != RETRO_HW_CONTEXT_OPENGL_CORE) return false; int inti = t == RETRO_HW_CONTEXT_OPENGL_CORE, ma = c->version_major, mi = c->version_minor; if (ma < 3) { ma = 3; mi = 3; }
 #ifndef __APPLE__
   if (!inti && ma < 4) { ma = 4; mi = 5; }
 #endif
@@ -106,13 +107,29 @@ static bool mintaHw(struct retro_hw_render_callback* c) { int t = c->context_typ
     glSiap = true; lapor("OpenGL %s | %s", gGetString(G_VER), gGetString(G_REND)); if (inti) { void (GA* va)(int, unsigned*); void (GA* vb)(unsigned); *(void**)&va = (void*)glCari("glGenVertexArrays"); *(void**)&vb = (void*)glCari("glBindVertexArray"); unsigned v = 0; if (va && vb) { va(1, &v); vb(v); } } }
   c->get_current_framebuffer = hwFbo; c->get_proc_address = glCari; hw = *c; adaHw = true; return true; }
 #include "padat.h"
+// simpanan berkala: isinya disalin seketika, lalu dipadatkan dan ditulis di utas lain supaya game tidak tersendat
+static volatile int smSibuk; static struct { char p[4096]; uint8_t* b; size_t z; } sm; static bool simpanSibuk(void) { return smSibuk; }
+#ifdef _WIN32
+static unsigned __stdcall utasSimpan(void* a) { (void)a; if (!simpanBerkas(sm.p, sm.b, sm.z)) lapor("simpanan berkala gagal ditulis"); free(sm.b); __sync_synchronize(); smSibuk = 0; return 0; }
+static void tungguSimpan(void) { for (int i = 0; i < 1000 && smSibuk; i++) Sleep(10); }
+#else
+static void* utasSimpan(void* a) { (void)a; if (!simpanBerkas(sm.p, sm.b, sm.z)) lapor("simpanan berkala gagal ditulis"); free(sm.b); __sync_synchronize(); smSibuk = 0; return 0; }
+static void tungguSimpan(void) { for (int i = 0; i < 1000 && smSibuk; i++) usleep(10000); }
+#endif
+static bool simpanLatar(const char* p, uint8_t* b, size_t z) { snprintf(sm.p, sizeof sm.p, "%s", p); sm.b = b; sm.z = z; smSibuk = 1;
+#ifdef _WIN32
+  uintptr_t t = _beginthreadex(0, 0, utasSimpan, 0, 0, 0); if (!t) { free(b); smSibuk = 0; return false; } CloseHandle((HANDLE)t);
+#else
+  pthread_t t; if (pthread_create(&t, 0, utasSimpan, 0)) { free(b); smSibuk = 0; return false; } pthread_detach(t);
+#endif
+  return true; }
 // ---- keadaan mesin
 #ifdef _WIN32
 static SRWLOCK kS = SRWLOCK_INIT, kV = SRWLOCK_INIT; static void kunciK(SRWLOCK* k) { AcquireSRWLockExclusive(k); } static void kunciB(SRWLOCK* k) { ReleaseSRWLockExclusive(k); }
 #else
 static pthread_mutex_t kS = PTHREAD_MUTEX_INITIALIZER, kV = PTHREAD_MUTEX_INITIALIZER; static void kunciK(pthread_mutex_t* k) { pthread_mutex_lock(k); } static void kunciB(pthread_mutex_t* k) { pthread_mutex_unlock(k); }
 #endif
-static char *dsys, *dsim; static struct { char *k, *v; } op[256]; static int nop; static bool opb; static int pf = RETRO_PIXEL_FORMAT_0RGB1555; static double cfps = 60, crate = 44100, asp = 4 / 3.; static uint8_t* px; static size_t pxn; static int pw, ph; static bool baru, lewati, mati; static int16_t* sn; static size_t snn, snc; static int kali;
+static char *dsys, *dsim; static struct { char *k, *v; } op[256]; static int nop; static bool opb; static int pf = RETRO_PIXEL_FORMAT_0RGB1555; static double cfps = 60, crate = 44100, asp = 4 / 3.; static uint8_t* px; static size_t pxn; static int pw, ph; static bool baru, lewati; static int16_t* sn; static size_t snn, snc; static int kali;
 static uint32_t keys; static int16_t ax[4], pic[2], pt[3]; static uint16_t getar[2]; static struct retro_disk_control_ext_callback dc; static bool adadc; static retro_frame_time_callback_t ft; static retro_usec_t ftr; static retro_audio_callback_t acb; static retro_audio_set_state_callback_t acs;
 static uint8_t* ptp; static size_t ptn; static void opsi(const char* k, const char* v) { int i = 0; while (i < nop && strcmp(op[i].k, k)) i++; if (i == 256) return; if (i == nop) { op[nop++].k = strdup(k); } else free(op[i].v); op[i].v = strdup(v); opb = true; }
 static void RETRO_CALLCONV catat(enum retro_log_level l, const char* f, ...) { if (l < RETRO_LOG_WARN && !cerewet) return; va_list a; va_start(a, f); vfprintf(stderr, f, a); va_end(a); fflush(stderr); }
@@ -146,19 +163,28 @@ static bool RETRO_CALLCONV env(unsigned c, void* d) { switch (c) {
   case RETRO_ENVIRONMENT_SET_DISK_CONTROL_INTERFACE: memcpy(&dc, d, sizeof(struct retro_disk_control_callback)); adadc = true; return true;
   case RETRO_ENVIRONMENT_GET_INPUT_BITMASKS: return true; case RETRO_ENVIRONMENT_GET_AUDIO_VIDEO_ENABLE: *(int*)d = lewati ? 2 : 3; return true;
   case RETRO_ENVIRONMENT_GET_LANGUAGE: *(unsigned*)d = RETRO_LANGUAGE_ENGLISH; return true; case RETRO_ENVIRONMENT_GET_FASTFORWARDING: *(bool*)d = kali > 1; return true; case RETRO_ENVIRONMENT_GET_INPUT_MAX_USERS: *(unsigned*)d = 1; return true;
-  case RETRO_ENVIRONMENT_SET_HW_RENDER: case RETRO_ENVIRONMENT_SET_HW_RENDER | RETRO_ENVIRONMENT_EXPERIMENTAL: return mintaHw(d); case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: *(unsigned*)d = RETRO_HW_CONTEXT_OPENGL_CORE; return true;
+  case RETRO_ENVIRONMENT_SET_HW_RENDER: case RETRO_ENVIRONMENT_SET_HW_RENDER | RETRO_ENVIRONMENT_EXPERIMENTAL: return mintaHw(d); case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER: *(unsigned*)d = mauVk ? RETRO_HW_CONTEXT_VULKAN : RETRO_HW_CONTEXT_OPENGL_CORE; return true;
+  case RETRO_ENVIRONMENT_SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE: { const struct retro_hw_render_context_negotiation_interface_vulkan* g = d; vng = g && g->interface_type == RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN ? g : 0; return true; }
+  case RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE: if (!vSiap) return false; *(void**)d = &vifc; return true;
   case RETRO_ENVIRONMENT_SET_MEMORY_MAPS: { const struct retro_memory_map* m = d; for (unsigned i = 0; i < m->num_descriptors && !ptp; i++) if (m->descriptors[i].ptr && m->descriptors[i].len >= 1 << 20) { ptp = m->descriptors[i].ptr; ptn = m->descriptors[i].len; } return true; }
   case RETRO_ENVIRONMENT_SET_HW_SHARED_CONTEXT: return true; case RETRO_ENVIRONMENT_SET_FRAME_TIME_CALLBACK: ft = ((struct retro_frame_time_callback*)d)->callback; ftr = ((struct retro_frame_time_callback*)d)->reference; return true;
   case RETRO_ENVIRONMENT_SET_AUDIO_CALLBACK: acb = ((struct retro_audio_callback*)d)->callback; acs = ((struct retro_audio_callback*)d)->set_state; return true;
   case RETRO_ENVIRONMENT_GET_RUMBLE_INTERFACE: ((struct retro_rumble_interface*)d)->set_rumble_state = aturGetar; return true; case RETRO_ENVIRONMENT_SHUTDOWN: lapor("mesin minta berhenti"); mati = true; return true;
   } return false; }
-static void siapPx(int w, int h) { size_t n = (size_t)w * h * 4; if (n > pxn) { free(px); px = malloc(n); pxn = n; } pw = w; ph = h; }
-static void video0(const void* d, unsigned w, unsigned h, size_t p) { if (lewati || !d || !w || !h || w > 4096 || h > 4096) return;
-  if (d == RETRO_HW_FRAME_BUFFER_VALID) { if (!glSiap) return; siapPx(w, h); glKini(); while (gGetError()); int pb = 0; gGetIntegerv(0x88ED, &pb); if (pb) gBindBuffer(G_PPB, 0); unsigned char sc = gIsEnabled(G_SC); if (sc) gDisable(G_SC); gColorMask(1, 1, 1, 1);
-    if (!bfbo) { gGenFramebuffers(1, &bfbo); gGenTextures(1, &btex); } if (bw != (int)w || bh != (int)h) { bw = w; bh = h; gBindTexture(G_TEX, btex); gTexImage2D(G_TEX, 0, G_RGBA8, w, h, 0, G_RGBA, G_UB, 0); gTexParameteri(G_TEX, 0x2801, 0x2600); gTexParameteri(G_TEX, 0x2800, 0x2600); gBindTexture(G_TEX, 0); gBindFramebuffer(G_FBO, bfbo); gFramebufferTexture2D(G_FBO, G_C0, G_TEX, btex, 0); }
-    gBindFramebuffer(G_RFBO, fbo); gBindFramebuffer(G_DFBO, bfbo); if (hw.bottom_left_origin) gBlitFramebuffer(0, 0, w, h, 0, h, w, 0, 0x4000, 0x2600); else gBlitFramebuffer(0, 0, w, h, 0, 0, w, h, 0x4000, 0x2600); gBindFramebuffer(G_RFBO, bfbo); gPixelStorei(0x0D05, 4); gPixelStorei(0x0D02, 0); gReadPixels(0, 0, w, h, G_RGBA, G_UB, px); gBindFramebuffer(G_FBO, fbo); if (sc) gEnable(G_SC); if (pb) gBindBuffer(G_PPB, pb);
-    for (size_t i = 3, n = (size_t)w * h * 4; i < n; i += 4) px[i] = 255; baru = true; return; }
-  siapPx(w, h); uint32_t* o = (uint32_t*)px; for (unsigned y = 0; y < h; y++, o += w) { const uint8_t* q = (const uint8_t*)d + y * p; const uint16_t* s = (const uint16_t*)q; if (pf == RETRO_PIXEL_FORMAT_XRGB8888) { const uint32_t* t = (const uint32_t*)q; for (unsigned x = 0; x < w; x++) { uint32_t c = t[x]; o[x] = 0xFF000000u | (c & 0xFF00) | (c >> 16 & 255) | (c & 255) << 16; } }
+static void siapPx(int w, int h) { size_t n = (size_t)w * h * 4; if (n > pxn) { free(px); px = malloc(n); pxn = px ? n : 0; if (!px) { lapor("memori habis"); pw = ph = 0; return; } } pw = w; ph = h; }
+// gambar yang lebih besar dari layarnya diperkecil GPU dulu: yang dikirim tidak pernah lebih dari yang bisa terlihat
+static int muat1(int n, int layar) { double k = layar > 0 ? (double)layar / n : 1; if (k > .9) k = 1; else if (k < .5) k = .5; while (n * k > 4096) k *= .5; return k < 1 ? ((int)(n * k + .5) + 1) & ~1 : n; }
+static void muatUkuran(int w, int h, int* tw, int* th) { *tw = muat1(w, mh > 0 ? mw : 0); *th = muat1(h, mw > 0 ? mh : 0); }
+static void salinPx(const void* s, int w, int h, int balik) { (void)balik; siapPx(w, h); if (!px) return; const uint32_t* a = s; uint32_t* o = (uint32_t*)px; for (size_t i = 0, n = (size_t)w * h; i < n; i++) o[i] = a[i] | 0xFF000000u; baru = true; }
+static struct { unsigned b; size_t n; int w, h; bool isi; } pbo[2]; static int pki;
+static void video0(const void* d, unsigned w, unsigned h, size_t p) { if (lewati || !d || !w || !h || w > 16384 || h > 16384) return; int tw, th;
+  if (d == RETRO_HW_FRAME_BUFFER_VALID) { muatUkuran(w, h, &tw, &th); if (hwVk) { if (vSiap) vGambar(w, h, tw, th); return; } if (!glSiap) return; glKini(); for (int i = 0; i < 16; i++) { unsigned e = gGetError(); if (!e) break; if (e == 0x0507) { lapor("OpenGL: GPU terputus"); mati = true; return; } } int pb = 0; gGetIntegerv(0x88ED, &pb); unsigned char sc = gIsEnabled(G_SC); if (sc) gDisable(G_SC); gColorMask(1, 1, 1, 1);
+    if (!bfbo) { gGenFramebuffers(1, &bfbo); gGenTextures(1, &btex); gGenBuffers(1, &pbo[0].b); gGenBuffers(1, &pbo[1].b); } if (bw != tw || bh != th) { bw = tw; bh = th; gBindTexture(G_TEX, btex); gTexImage2D(G_TEX, 0, G_RGBA8, tw, th, 0, G_RGBA, G_UB, 0); gTexParameteri(G_TEX, 0x2801, 0x2600); gTexParameteri(G_TEX, 0x2800, 0x2600); gBindTexture(G_TEX, 0); gBindFramebuffer(G_FBO, bfbo); gFramebufferTexture2D(G_FBO, G_C0, G_TEX, btex, 0); }
+    gBindFramebuffer(G_RFBO, fbo); gBindFramebuffer(G_DFBO, bfbo); unsigned sr = tw == (int)w && th == (int)h ? 0x2600 : 0x2601; if (hw.bottom_left_origin) gBlitFramebuffer(0, 0, w, h, 0, th, tw, 0, 0x4000, sr); else gBlitFramebuffer(0, 0, w, h, 0, 0, tw, th, 0x4000, sr); gBindFramebuffer(G_RFBO, bfbo); gPixelStorei(0x0D05, 4); gPixelStorei(0x0D02, 0);
+    size_t n = (size_t)tw * th * 4; gBindBuffer(G_PPB, pbo[pki].b); if (pbo[pki].n != n) { gBufferData(G_PPB, n, 0, 0x88E1); pbo[pki].n = n; } gReadPixels(0, 0, tw, th, G_RGBA, G_UB, 0); pbo[pki].w = tw; pbo[pki].h = th; pbo[pki].isi = true;
+    int l = pbo[1 - pki].isi ? 1 - pki : pki; if (l != pki) gBindBuffer(G_PPB, pbo[l].b); void* m = gMapBufferRange(G_PPB, 0, pbo[l].n, 1); if (m) { salinPx(m, pbo[l].w, pbo[l].h, 0); gUnmapBuffer(G_PPB); } pbo[l].isi = false; pki = 1 - pki;
+    gBindBuffer(G_PPB, pb); gBindFramebuffer(G_FBO, fbo); if (sc) gEnable(G_SC); return; }
+  if (w > 4096 || h > 4096) return; siapPx(w, h); if (!px) return; uint32_t* o = (uint32_t*)px; for (unsigned y = 0; y < h; y++, o += w) { const uint8_t* q = (const uint8_t*)d + y * p; const uint16_t* s = (const uint16_t*)q; if (pf == RETRO_PIXEL_FORMAT_XRGB8888) { const uint32_t* t = (const uint32_t*)q; for (unsigned x = 0; x < w; x++) { uint32_t c = t[x]; o[x] = 0xFF000000u | (c & 0xFF00) | (c >> 16 & 255) | (c & 255) << 16; } }
     else if (pf == RETRO_PIXEL_FORMAT_RGB565) for (unsigned x = 0; x < w; x++) { uint32_t c = s[x], r = c >> 11, g = c >> 5 & 63, b = c & 31; o[x] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 2 | g >> 4) << 8 | (r << 3 | r >> 2); } else for (unsigned x = 0; x < w; x++) { uint32_t c = s[x], r = c >> 10 & 31, g = c >> 5 & 31, b = c & 31; o[x] = 0xFF000000u | (b << 3 | b >> 2) << 16 | (g << 3 | g >> 2) << 8 | (r << 3 | r >> 2); } } baru = true; }
 static void RETRO_CALLCONV video(const void* d, unsigned w, unsigned h, size_t p) { kunciK(&kV); video0(d, w, h, p); kunciB(&kV); }
 // Dolphin dan RPCS3 mengirim suara dari utas lain, jadi penampungnya dikunci dan ditukar utuh saat dikirim (isi kirimannya pasti cocok dengan kepalanya)
@@ -181,7 +207,24 @@ static soket S; static bool baca(void* p, size_t n) { char* c = p; while (n) { i
 #endif
   if (r <= 0) return false; c += r; n -= r; } return true; }
 static bool kepala(uint64_t n) { uint8_t h[10] = {0x82}; int k = 2; if (n < 126) h[1] = n; else if (n < 65536) { h[1] = 126; h[2] = n >> 8; h[3] = n; k = 4; } else { h[1] = 127; for (int i = 0; i < 8; i++) h[2 + i] = n >> (56 - 8 * i); k = 10; } return tulis(h, k); }
-static bool jawab(uint8_t t, const void* d, size_t n) { return kepala(n + 4) && tulis((uint8_t[4]){t, 0, 0, 0}, 4) && (!n || tulis(d, n)); }
+// ---- pengirim di utas sendiri: mesin bisa mengerjakan gambar berikutnya selagi gambar ini dikirim. Urutannya tetap
+#ifdef _WIN32
+static CONDITION_VARIABLE cQ = CONDITION_VARIABLE_INIT; static SRWLOCK kQ = SRWLOCK_INIT; static void tidurQ(void) { SleepConditionVariableSRW(&cQ, &kQ, INFINITE, 0); } static void bangunQ(void) { WakeAllConditionVariable(&cQ); }
+#else
+static pthread_cond_t cQ = PTHREAD_COND_INITIALIZER; static pthread_mutex_t kQ = PTHREAD_MUTEX_INITIALIZER; static void tidurQ(void) { pthread_cond_wait(&cQ, &kQ); } static void bangunQ(void) { pthread_cond_broadcast(&cQ); }
+#endif
+#define NQ 4
+static struct { uint8_t *a, *b, *c; size_t na, nb, nc, ka, kb, kc; } Kq[NQ]; static unsigned qi, qo; static bool qputus;
+static void kirimSatu(int i) { if (!qputus && !(kepala(Kq[i].na + Kq[i].nb + Kq[i].nc) && tulis(Kq[i].a, Kq[i].na) && (!Kq[i].nb || tulis(Kq[i].b, Kq[i].nb)) && (!Kq[i].nc || tulis(Kq[i].c, Kq[i].nc)))) qputus = true; if (Kq[i].kb > 1 << 24) { free(Kq[i].b); Kq[i].b = 0; Kq[i].kb = 0; } }
+#ifdef _WIN32
+static unsigned __stdcall utasKirim(void* z) {
+#else
+static void* utasKirim(void* z) {
+#endif
+  (void)z; kunciK(&kQ); for (;;) { while (qi == qo) tidurQ(); int i = qo % NQ; kunciB(&kQ); kirimSatu(i); kunciK(&kQ); qo++; bangunQ(); } return 0; }
+static int tempat(void) { kunciK(&kQ); while (qi - qo >= NQ) tidurQ(); kunciB(&kQ); return qi % NQ; } static bool masuk(void) { kunciK(&kQ); qi++; bangunQ(); bool y = !qputus; kunciB(&kQ); return y; } static void kosongkanQ(void) { kunciK(&kQ); while (qi != qo) tidurQ(); kunciB(&kQ); }
+static bool muatQ(uint8_t** p, size_t* k, size_t n) { if (n <= *k) return true; free(*p); *p = malloc(n + n / 8); *k = *p ? n + n / 8 : 0; return *p != 0; }
+static bool jawab(uint8_t t, const void* d, size_t n) { int i = tempat(); if (!muatQ(&Kq[i].a, &Kq[i].ka, 64) || !muatQ(&Kq[i].b, &Kq[i].kb, n ? n : 1)) return false; memset(Kq[i].a, 0, 4); Kq[i].a[0] = t; Kq[i].na = 4; if (n) memcpy(Kq[i].b, d, n); Kq[i].nb = n; Kq[i].nc = 0; return masuk(); }
 static uint8_t* pesan; static size_t pn, pc; static int terima(void) { pn = 0; for (;;) { uint8_t h[2]; if (!baca(h, 2)) return 0; uint64_t n = h[1] & 127; uint8_t m[4], b[8]; if (n == 126) { if (!baca(b, 2)) return 0; n = b[0] << 8 | b[1]; } else if (n == 127) { if (!baca(b, 8)) return 0; n = 0; for (int i = 0; i < 8; i++) n = n << 8 | b[i]; } if (!(h[1] & 128) || !baca(m, 4) || pn + n > 1u << 30) return 0; if (pn + n + 1 > pc) { pc = (pn + n + 1) * 5 / 4; pesan = realloc(pesan, pc); }
     if (!baca(pesan + pn, n)) return 0; for (uint64_t i = 0; i < n; i++) pesan[pn + i] ^= m[i & 3]; int o = h[0] & 15; if (o == 8) return 0; if (o == 9 || o == 10) continue; pn += n; if (h[0] & 128) { pesan[pn] = 0; return 1; } } }
 static uint32_t rol(uint32_t x, int n) { return x << n | x >> (32 - n); } static void sha1(const uint8_t* d, size_t n, uint8_t* o) { uint32_t H[5] = {0x67452301, 0xEFCDAB89, 0x98BADCFE, 0x10325476, 0xC3D2E1F0}; uint8_t b[192] = {0}; memcpy(b, d, n); b[n] = 128; size_t t = (n + 72) / 64 * 64; for (int i = 0; i < 8; i++) b[t - 1 - i] = (uint64_t)n * 8 >> 8 * i; for (size_t q = 0; q < t; q += 64) { uint32_t w[80], a = H[0], B = H[1], c = H[2], e = H[3], g = H[4]; for (int i = 0; i < 80; i++) { w[i] = i < 16 ? (uint32_t)b[q + i * 4] << 24 | b[q + i * 4 + 1] << 16 | b[q + i * 4 + 2] << 8 | b[q + i * 4 + 3] : rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1); uint32_t f = i < 20 ? (B & c) | (~B & e) : i < 40 || i >= 60 ? B ^ c ^ e : (B & c) | (B & e) | (c & e), z = rol(a, 5) + f + g + w[i] + (i < 20 ? 0x5A827999 : i < 40 ? 0x6ED9EBA1 : i < 60 ? 0x8F1BBCDC : 0xCA62C1D6); g = e; e = c; c = rol(B, 30); B = a; a = z; } H[0] += a; H[1] += B; H[2] += c; H[3] += e; H[4] += g; } for (int i = 0; i < 20; i++) o[i] = H[i / 4] >> (24 - i % 4 * 8); }
@@ -204,15 +247,16 @@ static bool dimuat; static bool muatGame(const char* p) { struct retro_system_in
 #endif
     if (!f) return false; fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f); d = malloc(n); if (n <= 0 || !d || fread(d, 1, n, f) != (size_t)n) { fclose(f); return false; } fclose(f); g.data = d; g.size = n; }
   if (!E_load_game(&g)) return false; struct retro_system_av_info a; memset(&a, 0, sizeof a); E_get_system_av_info(&a); cfps = a.timing.fps > 1 ? a.timing.fps : 60; crate = a.timing.sample_rate > 1000 ? a.timing.sample_rate : 44100; if (a.geometry.aspect_ratio > 0) asp = a.geometry.aspect_ratio; else if (a.geometry.base_height) asp = (double)a.geometry.base_width / a.geometry.base_height;
-  if (adaHw) { ukuranFbo(a.geometry.max_width, a.geometry.max_height); glKini(); hw.context_reset(); hwSiap = true; } if (acs) acs(true); dimuat = true; return true; }
+  if (adaHw) { if (hwVk) { if (!vkBuat()) return false; } else { ukuranFbo(a.geometry.max_width, a.geometry.max_height); glKini(); } hw.context_reset(); hwSiap = true; } if (acs) acs(true); dimuat = true; return true; }
 static bool layani(void) { uint8_t o = pesan[0]; const char* p = (char*)pesan + 1; size_t n = pn - 1; switch (o) {
-  case 'O': opsi(p, p + strlen(p) + 1); return jawab(1, 0, 0);
+  case 'O': if (!strcmp(p, "gs_vulkan")) mauVk = true; else opsi(p, p + strlen(p) + 1); return jawab(1, 0, 0);
   case 'L': { bool r = muatGame(p); uint32_t nd = adadc && dc.get_num_images ? dc.get_num_images() : 0; double v[4] = {cfps, crate, asp, nd}; return jawab(r, v, sizeof v); }
-  case 'J': { if (!dimuat || n < 25) return jawab(0, 0, 0); int f = (uint8_t)p[0]; kali = (uint8_t)p[1]; int bs = p[2]; memcpy(&keys, p + 3, 4); memcpy(ax, p + 7, 8); memcpy(pic, p + 15, 4); memcpy(pt, p + 19, 6); baru = false; kunciK(&kS); if (snn > crate / 5) snn = 0; kunciB(&kS); for (int i = 0; i < f; i++) { lewati = i < f - 1; bisu = bs || (kali > 1 && i % kali); if (ft) ft(ftr); if (acb) acb(); E_run(); if (cjenis) cJalan(); } lewati = false;
-      static int16_t* kn; static size_t kc; kunciK(&kS); int16_t* tn = sn; size_t tc = snc, ns = snn; sn = kn; snc = kc; snn = 0; kn = tn; kc = tc; kunciB(&kS);
-      kunciK(&kV); struct { uint32_t w, h, ns; uint16_t g[2]; double fps, rate, asp; } k = {baru ? pw : 0, baru ? ph : 0, (uint32_t)ns, {getar[0], getar[1]}, cfps, crate, asp}; size_t np = (size_t)k.w * k.h * 4; bool ya = kepala(4 + sizeof k + ns * 4 + np) && tulis((uint8_t[4]){mati ? 2 : 1, 0, 0, 0}, 4) && tulis(&k, sizeof k) && (!ns || tulis(kn, ns * 4)) && (!np || tulis(px, np)); kunciB(&kV); return ya; }
+  case 'J': { if (!dimuat || n < 25) return jawab(0, 0, 0); int f = (uint8_t)p[0]; kali = (uint8_t)p[1]; int bs = p[2]; memcpy(&keys, p + 3, 4); memcpy(ax, p + 7, 8); memcpy(pic, p + 15, 4); memcpy(pt, p + 19, 6); if (n >= 29) { uint16_t u[2]; memcpy(u, p + 25, 4); mw = u[0]; mh = u[1]; } kunciK(&kS); if (snn > crate / 5) snn = 0; kunciB(&kS); for (int i = 0; i < f; i++) { lewati = i < f - 1; bisu = bs || (kali > 1 && i % kali); if (ft) ft(ftr); if (acb) acb(); E_run(); if (cjenis) cJalan(); } lewati = false;
+      int q = tempat(); if (!muatQ(&Kq[q].a, &Kq[q].ka, 64)) return false; kunciK(&kS); uint8_t* tb = Kq[q].b; size_t tk = Kq[q].kb / 4; size_t ns = snn; Kq[q].b = (uint8_t*)sn; Kq[q].kb = snc * 4; sn = (int16_t*)tb; snc = tk; snn = 0; kunciB(&kS);
+      kunciK(&kV); struct { uint32_t w, h, ns; uint16_t g[2]; double fps, rate, asp; } k = {baru ? pw : 0, baru ? ph : 0, (uint32_t)ns, {getar[0], getar[1]}, cfps, crate, asp}; size_t np = (size_t)k.w * k.h * 4; if (np) { uint8_t* t = Kq[q].c; size_t z = Kq[q].kc; Kq[q].c = px; Kq[q].kc = pxn; px = t; pxn = z; } baru = false; kunciB(&kV); memset(Kq[q].a, 0, 4); Kq[q].a[0] = mati ? 2 : 1; memcpy(Kq[q].a + 4, &k, sizeof k); Kq[q].na = 4 + sizeof k; Kq[q].nb = ns * 4; Kq[q].nc = np; return masuk(); }
+  case 'a': { size_t z = E_serialize_size(); if (!z || simpanSibuk()) return jawab(0, 0, 0); uint8_t* b = calloc(1, z); if (!b || !E_serialize(b, z)) { free(b); return jawab(0, 0, 0); } return jawab(simpanLatar(p, b, z), 0, 0); }
   case 'S': { size_t z = E_serialize_size(); uint8_t* b = z ? calloc(1, z) : 0; bool r = b && E_serialize(b, z); r = jawab(r, b, r ? z : 0) ; free(b); return r; } case 'M': return jawab(E_unserialize(p, n), 0, 0);
-  case 's': { size_t z = E_serialize_size(); uint8_t* b = z ? calloc(1, z) : 0; bool r = b && E_serialize(b, z) && simpanBerkas(p, b, z); free(b); return jawab(r, 0, 0); } case 'l': { size_t z = 0; uint8_t* b = bacaBerkas(p, &z); bool r = b && E_unserialize(b, z); free(b); return jawab(r, 0, 0); }
+  case 's': { tungguSimpan(); size_t z = E_serialize_size(); uint8_t* b = z ? calloc(1, z) : 0; bool r = b && E_serialize(b, z) && simpanBerkas(p, b, z); free(b); return jawab(r, 0, 0); } case 'l': { tungguSimpan(); size_t z = 0; uint8_t* b = bacaBerkas(p, &z); bool r = b && E_unserialize(b, z); free(b); return jawab(r, 0, 0); }
   case 'R': { void* d = E_get_memory_data(0); size_t z = d ? E_get_memory_size(0) : 0; return jawab(z > 0, d, z); } case 'W': { void* d = E_get_memory_data(0); size_t z = d ? E_get_memory_size(0) : 0; if (z && n <= z) memcpy(d, p, n); return jawab(z > 0, 0, 0); }
   case 'X': cjenis = *p; return jawab(1, 0, 0); case 'C': if (cjenis) cHapus(); else E_cheat_reset(); return jawab(1, 0, 0); case 'c': { int i = 0; memcpy(&i, p, 4); if (cjenis) cTambah(p + 4); else E_cheat_set(i, true, p + 4); return jawab(1, 0, 0); } case 'U': E_reset(); return jawab(1, 0, 0); case 'P': { int d = 0; memcpy(&d, p, 4); E_set_controller_port_device(0, d); return jawab(1, 0, 0); }
   case 'D': { int i = 0; memcpy(&i, p, 4); if (!adadc) return jawab(0, 0, 0); if (i < 0) return jawab(1, (uint32_t[1]){dc.get_image_index()}, 4); bool r = dc.set_eject_state(true) && dc.set_image_index(i); r = dc.set_eject_state(false) && r; return jawab(r, 0, 0); }
@@ -241,9 +285,14 @@ int main(int argc, char** argv) {
   E_set_environment(env); E_set_video_refresh(video); E_set_audio_sample(suara1); E_set_audio_sample_batch(suara); E_set_input_poll(cek); E_set_input_state(input);
   soket L = socket(AF_INET, SOCK_STREAM, 0); struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); if (bind(L, (struct sockaddr*)&a, sizeof a) || listen(L, 4)) return 4; socklen_t al = sizeof a; getsockname(L, (struct sockaddr*)&a, &al); printf("PORT %d\n", ntohs(a.sin_port)); fflush(stdout);
   for (;;) { S = accept(L, 0, 0); if (S == (soket)-1) return 5; if (salam(argv[4])) break; closesocket(S); } closesocket(L); int satu = 1, bs = 1 << 20; setsockopt(S, IPPROTO_TCP, TCP_NODELAY, (char*)&satu, sizeof satu); setsockopt(S, SOL_SOCKET, SO_SNDBUF, (char*)&bs, sizeof bs);
+#ifdef _WIN32
+  _beginthreadex(0, 0, utasKirim, 0, 0, 0);
+#else
+  pthread_t tk; pthread_create(&tk, 0, utasKirim, 0);
+#endif
   atexit(keluarM); bool nyala = false; while (terima()) { if (!pn) continue; if (!nyala && pesan[0] != 'O') { E_init(); nyala = true; } if (pesan[0] == 'Q') break; if (!layani()) { lapor("jawaban gagal %c %d", pesan[0], galatS()); break; } }
   lapor("sambungan selesai %d", galatS());
-  if (dimuat) { if (glSiap) glKini(); if (hwSiap && hw.context_destroy) hw.context_destroy(); E_unload_game(); E_deinit(); } jawab(1, 0, 0); fflush(0);
+  if (dimuat) { if (vSiap) vDeviceWaitIdle(vcx.device); if (glSiap) glKini(); if (hwSiap && hw.context_destroy) hw.context_destroy(); E_unload_game(); E_deinit(); } tungguSimpan(); jawab(1, 0, 0); kosongkanQ(); fflush(0);
 #ifdef _WIN32
   shutdown(S, SD_SEND); Sleep(50); TerminateProcess(GetCurrentProcess(), 0);
 #else
