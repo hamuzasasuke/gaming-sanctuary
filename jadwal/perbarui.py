@@ -5,12 +5,12 @@ import json,re,sys,os,time,html,datetime,urllib.request,urllib.parse
 from html.parser import HTMLParser
 H=os.path.dirname(os.path.abspath(__file__))+'/'; OUT=H+'../docs/update/jadwal.json'; UA='GamingSanctuaryDB/1.0 (github.com/hamuzasasuke/gaming-sanctuary)'
 kini=datetime.datetime.now(datetime.timezone.utc); HARI=kini.strftime('%Y-%m-%d'); BATAS=(kini+datetime.timedelta(days=900)).strftime('%Y-%m-%d')
-def ambil(u,n=3):
+def ambil(u,n=5):
     for k in range(n):
         try: return json.load(urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=40))
         except Exception as e:
             if k==n-1: raise
-            time.sleep(6*(k+1))
+            time.sleep(8*(k+1)*(k+1))
 q=urllib.parse.quote; nk=lambda s:re.sub(r'[^a-z0-9]','',re.sub(r'[®™©]','',s.lower()).replace('&','and').replace('×','x'))
 WP='https://en.wikipedia.org/w/api.php?format=json&formatversion=2&maxlag=5&'
 S=json.load(open(H+'keadaan.json')); A=S['akan']; LAMA=json.load(open(OUT)) if os.path.exists(OUT) else {}
@@ -99,13 +99,16 @@ def temukan():
         try: L=wiki(th)
         except Exception as x: print('Wikipedia',th,x); continue
         print('Wikipedia',th,len(L),'baris')
+        TG={}; [TG.setdefault(nk(x['t']),set()).add(x['d']) for x in L] # satu judul bisa punya beberapa tanggal (konsol dan PC)
         for x in L:
             if not HARI<x['d']<BATAS: continue
             E=J.get(nk(x['t']),[]); e=next((z for z in E if set(z['c'])&set(x['c'])),None)
             if e:
                 if x['w']: e.setdefault('w',x['w'])
-                if e.get('wd') and e['wd']!=x['d']: print('tanggal',e['t'],e['d'],'->',x['d']); e['d']=x['d']
-                e['wd']=x['d']; e['c']=[n for n in URUT if n in set(e['c'])|({*x['c']} if len(E)==1 else set())]; continue
+                if e.get('wd') and e['wd'] in TG[nk(x['t'])] or e['d'] in TG[nk(x['t'])]: e.setdefault('wd',e['d'])
+                elif e.get('wd') and e['wd']!=x['d']: print('tanggal',e['t'],e['d'],'->',x['d']); e['d']=x['d']
+                if e.get('wd') not in TG[nk(x['t'])]: e['wd']=x['d']
+                e['c']=[n for n in URUT if n in set(e['c'])|({*x['c']} if len(E)==1 else set())]; continue
             if baru>=60: continue
             x['wd']=x['d']; baru+=1
             try: x['s']=cari(x['t'])
