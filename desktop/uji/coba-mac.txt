@@ -15,3 +15,4 @@ ps2-sw pcsx2 ps2 - pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=S
 dc-gl flycast dc dc/contoh.elf reicast_hle_bios=enabled reicast_threaded_rendering=enabled
 gc-gl dolphin gc gc/contoh.dol dolphin_efb_scale=2
 # 62b
+# 62c
