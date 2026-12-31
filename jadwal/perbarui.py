@@ -122,7 +122,7 @@ def sampulWiki():
         for e in L[i:i+40]:
             t=e['w']
             for _ in range(3): t=al.get(t,t)
-            m=re.fullmatch(r'https://upload\.wikimedia\.org/wikipedia/(en|commons)/(\w/\w\w/[^?]+\.(?:jpe?g|png|webp))',P.get(t,''),re.I)
+            m=re.fullmatch(r'https://upload\.wikimedia\.org/wikipedia/(en|commons)/(\w/\w\w/[^?]+\.(?:jpe?g|png|webp))',P.get(t,'').split('?')[0],re.I)
             if m: e['b']='W'+m[1][0]+urllib.parse.unquote(m[2])
         time.sleep(1)
 # ---- nilai ulasan game baru
@@ -140,13 +140,13 @@ def nilai():
             r=ulasan.table(x); pl=ulasan.plats(x)
             if not r: continue
             art+=1
-            for c,_,d,lama,n0 in T[t]:
+            for c,_,d,lama,n0,asli in T[t]: # asli=0: port game lama, hanya nilai yang menyebut konsolnya yang dipakai
                 if c not in pl: continue
                 qn={}; rec=0
                 for n,L in r.items():
                     if n=='OC':
-                        z=ulasan.best([l for l in L if l[2]],c,True); rec=round(z) if z else 0; L=[l for l in L if not l[2]]
-                    z=ulasan.best(L,c,True)
+                        z=ulasan.best([l for l in L if l[2]],c,bool(asli)); rec=round(z) if z else 0; L=[l for l in L if not l[2]]
+                    z=ulasan.best(L,c,bool(asli))
                     if z is not None: qn[n]=round(z)
                 w=sum(WT.get(n,1) for n in qn)
                 if w<4 or len(qn)<2 or len(qn)<n0: continue
