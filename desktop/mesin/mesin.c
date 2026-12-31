@@ -274,7 +274,7 @@ static LONG WINAPI jatuh(EXCEPTION_POINTERS* e) { char b[300]; modul(e->Exceptio
 int main(int argc, char** argv) {
 #ifdef _WIN32
   SetUnhandledExceptionFilter(jatuh);
-  int wn = 0; wchar_t** wa = CommandLineToArgvW(GetCommandLineW(), &wn); argv = calloc(wn + 1, sizeof *argv); argc = wn; for (int i = 0; i < wn; i++) { int k = WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, 0, 0, 0, 0); argv[i] = malloc(k); WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, argv[i], k, 0, 0); } SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX); WSADATA wd; WSAStartup(0x202, &wd); SetPriorityClass(GetCurrentProcess(), ABOVE_NORMAL_PRIORITY_CLASS);
+  int wn = 0; wchar_t** wa = CommandLineToArgvW(GetCommandLineW(), &wn); argv = calloc(wn + 1, sizeof *argv); argc = wn; for (int i = 0; i < wn; i++) { int k = WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, 0, 0, 0, 0); argv[i] = malloc(k); WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, argv[i], k, 0, 0); } SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX); WSADATA wd; WSAStartup(0x202, &wd); /* RPCS3 memakai semua inti CPU: jangan sampai jendela aplikasinya kehabisan giliran */ SetPriorityClass(GetCurrentProcess(), argc > 1 && strstr(argv[1], "rpcs3") ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS);
 #endif
   if (argc < 5) { lapor("gs-mesin <mesin> <sistem> <simpanan> <sandi>"); return 2; } cerewet = getenv("GS_CEREWET") != 0; dsys = argv[2]; dsim = argv[3]; if (!sambung(argv[1])) return 3;
 #ifdef _WIN32
