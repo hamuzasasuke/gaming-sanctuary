@@ -1,0 +1,142 @@
+name: vita
+concurrency:
+  group: vita
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        abi:
+        - arm64-v8a
+        - x86_64
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vb
+      VCPKG_ROOT: /usr/local/share/vcpkg
+      CCACHE_COMPILERCHECK: '%compiler% --version'
+    steps:
+    - uses: actions/checkout@v4
+    - name: Sumber
+      shell: bash
+      run: 'set -e; git config --global core.longpaths true; git config --global core.autocrlf false; git init -q s; cd s; git remote add origin https://github.com/Vita3K/Vita3K; git fetch -q --depth 1 origin $(tr -d ''\r\n'' < ../vita/commit.txt); git checkout -q FETCH_HEAD
+
+        git submodule update --init --recursive --depth 1 --jobs 8 -q; git apply --whitespace=nowarn ../vita/perubahan.patch; git status --short | head -5
+
+        '
+    - uses: actions/cache@v4
+      with:
+        path: 's/.cc
+
+          .vb
+
+          ~/.cache/ccache'
+        key: vita-${{ github.job }}-${{ matrix.abi }}-${{ github.run_id }}
+        restore-keys: vita-${{ github.job }}-${{ matrix.abi }}-
+    - if: github.job == 'android'
+      uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '17'
+    - if: github.job == 'android'
+      name: Android
+      run: 'set -e; sudo apt-get update -q; sudo apt-get install -yq ninja-build ccache; mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"; cd s; set +o pipefail
+
+        SM=$(ls $ANDROID_HOME/cmdline-tools/*/bin/sdkmanager | tail -1); yes | $SM --licenses >/dev/null; $SM --install "platforms;android-37.2" "build-tools;37.0.0" "ndk;30.0.16248370" >/dev/null; set -o pipefail
+
+        export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370
+
+        mkdir -p android/app/assets; cp -r data android/app/assets/data; cp -r vita3k/shaders-builtin android/app/assets/shaders-builtin; chmod +x android/gradlew
+
+        export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+        cd android; ./gradlew --no-daemon --stacktrace :app:assembleRelease -Pgsabi=${{ matrix.abi }} -x lintVitalRelease > ../g.txt 2>&1 || { grep -nE "error:|FAILED|What went wrong|e: " -A6 ../g.txt | head -120; exit 1; }
+
+        cp app/build/outputs/apk/release/app-release.apk ../../vita-${{ matrix.abi }}.apk; ccache -s
+
+        '
+    - if: github.job == 'android'
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-${{ matrix.abi }}
+        path: vita-*.apk
+        compression-level: 0
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - abi: linux
+          os: ubuntu-24.04
+          preset: ci-linux-clang
+        - abi: mac
+          os: macos-15-intel
+          preset: ci-macos-arm64
+        - abi: win
+          os: windows-2022
+          preset: ci-windows-msvc
+    runs-on: ${{ matrix.os }}
+    env:
+      VCPKG_ROOT: C:\vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vb
+      SCCACHE_GHA_ENABLED: 'true'
+    steps:
+    - uses: actions/checkout@v4
+    - name: Sumber
+      shell: bash
+      run: 'set -e; git config --global core.longpaths true; git config --global core.autocrlf false; git init -q s; cd s; git remote add origin https://github.com/Vita3K/Vita3K; git fetch -q --depth 1 origin $(tr -d ''\r\n'' < ../vita/commit.txt); git checkout -q FETCH_HEAD
+
+        git submodule update --init --recursive --depth 1 --jobs 8 -q; git apply --whitespace=nowarn ../vita/perubahan.patch; mkdir -p ../.vb
+
+        '
+    - uses: actions/cache@v4
+      with:
+        path: '.vb
+
+          ~/.cache/ccache
+
+          ~/Library/Caches/ccache'
+        key: vitad-${{ matrix.abi }}-${{ github.run_id }}
+        restore-keys: vitad-${{ matrix.abi }}-
+    - if: matrix.abi == 'linux'
+      run: sudo apt-get update -q; cd s; bash .ci/setup-linux.sh
+    - if: matrix.abi == 'mac'
+      run: cd s; bash .ci/setup-macos.sh
+    - if: matrix.abi == 'win'
+      shell: pwsh
+      run: cd s; .\.ci\setup-windows-msvc.ps1 -VcpkgTriplet x64-windows-static-md
+    - if: matrix.abi == 'win'
+      uses: TheMrMilchmann/setup-msvc-dev@v3
+      with:
+        arch: x64
+    - if: matrix.abi == 'win'
+      uses: mozilla-actions/sccache-action@v0.0.9
+    - uses: jurplel/install-qt-action@v4
+      with:
+        version: 6.11.2
+        modules: qtmultimedia
+        cache: true
+        arch: ${{ matrix.abi == 'win' && 'win64_msvc2022_64' || '' }}
+        install-deps: ${{ matrix.abi == 'linux' }}
+        aqtsource: git+https://github.com/miurahr/aqtinstall.git@f383b3c7d9658e881bd8ce8810057393bd934ee1
+    - name: Rakit
+      shell: bash
+      run: cd s; bash .ci/build-desktop.sh --preset ${{ matrix.preset }} --config Release ${{ matrix.abi == 'mac' && '--skip-tests' || '' }}
+    - name: Kemas
+      shell: bash
+      run: 'cd s/build/${{ matrix.preset }}/bin/Release; ls | head -50
+
+        if [ ${{ matrix.abi }} = mac ]; then tar -czf "$GITHUB_WORKSPACE/hasil.tgz" Vita3K.app; else tar -czf "${GITHUB_WORKSPACE//\\//}/hasil.tgz" --force-local .; fi 2>/dev/null || tar -czf ../../../../../hasil.tgz .
+
+        '
+    - uses: actions/upload-artifact@v4
+      with:
+        name: desktop-${{ matrix.abi }}
+        path: hasil.tgz
+        compression-level: 0
+'on':
+  push:
+    branches:
+    - vita
