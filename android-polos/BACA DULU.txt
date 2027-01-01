@@ -1,0 +1,15 @@
+ANDROID POLOS
+
+1. Seret ikon Android Polos ke folder Applications.
+2. Buka Android Polos dari Applications. macOS akan menolaknya sekali,
+   karena aplikasi ini tidak terdaftar di Apple. Klik Done (Selesai),
+   jangan pindahkan ke Trash.
+3. Buka System Settings > Privacy & Security, gulir ke bawah,
+   lalu klik "Open Anyway" di sebelah nama Android Polos.
+4. Klik Setuju pada lisensi Google, lalu tunggu unduhan 2,3 GB.
+
+Syarat: chip M-series, macOS 12 atau lebih baru, ruang kosong 25 GB.
+
+Menghapus: tutup Android, lalu buang Android Polos dari Applications
+dan folder AndroidPolos di folder Home. Semua game dan data di dalam
+Android ikut terhapus.
