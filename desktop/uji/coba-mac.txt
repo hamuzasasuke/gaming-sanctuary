@@ -1,3 +1,9 @@
-# 68l mesin-saja
-ps3-vk rpcs3 ps3 ps3/cube.elf gs_vulkan=1 rpcs3_renderer=vulkan rpcs3_resolution_scale=100
-ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x
+# 69a mesin-saja
+n64-dasar mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True
+n64-fb0 mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=False
+n64-cached mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=cached_interpreter mupen64plus-EnableFBEmulation=True
+n64-noshd mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True mupen64plus-EnableShadersStorage=False mupen64plus-EnableTextureCache=False
+n64-rdram mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True mupen64plus-EnableCopyColorFromRDRAM=True mupen64plus-EnableCopyColorToRDRAM=Sync
+n64-aux mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True mupen64plus-EnableCopyAuxToRDRAM=True mupen64plus-BackgroundMode=Stripped
+n64-nat mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True mupen64plus-EnableN64DepthCompare=False mupen64plus-EnableNativeResFactor=1
+psp-gl ppsspp psp psp/contoh.elf ppsspp_backend=auto ppsspp_cpu_core=JIT

@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   coba:
-    strategy: {fail-fast: false, matrix: {os: [macos-latest, macos-26, macos-14]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-15-intel]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     defaults: {run: {shell: bash, working-directory: desktop}}
@@ -25,7 +25,7 @@ jobs:
           node uji/penuh.mjs "$P/MacOS/Gaming Sanctuary" mac || true
           node uji/uji.mjs "$P/MacOS/Gaming Sanctuary" mac || true
           fi
-          BARIS=90 python3 uji/langsung.py "$P/Resources/mesin" "$PWD/contoh" uji/coba-mac.txt 2>&1 | tee keluar/langsung.txt || true
+          GS_CEREWET=1 BARIS=90 python3 uji/langsung.py "$P/Resources/mesin" "$PWD/contoh" uji/coba-mac.txt 2>&1 | tee keluar/langsung.txt || true
           sleep 15; for f in $(ls -t $HOME/Library/Logs/DiagnosticReports/gs-mesin* 2>/dev/null | head -4); do cp "$f" "keluar/crash-$(basename "$f" | tr -c 'A-Za-z0-9._\n-' _).txt"; done
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
