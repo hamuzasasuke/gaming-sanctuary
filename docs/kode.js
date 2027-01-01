@@ -1,1 +1,1 @@
-window.GS_KODE=49;
+window.GS_KODE=50;
