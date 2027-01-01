@@ -1,11 +1,3 @@
-# 68g
+# 68h mesin-saja
+ps3-vk rpcs3 ps3 ps3/cube.elf gs_vulkan=1 rpcs3_renderer=vulkan rpcs3_resolution_scale=100
 ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x
-ps2-pgs pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=paraLLEl-GS
-ps2-sw pcsx2 ps2 - pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Software_(SW)
-n64-pdp mupen64plus_next n64 n64/contoh.z64 gs_vulkan=1 mupen64plus-rdp-plugin=parallel mupen64plus-rsp-plugin=parallel mupen64plus-cpucore=dynamic_recompiler
-n64-ang mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=angrylion mupen64plus-rsp-plugin=hle mupen64plus-cpucore=dynamic_recompiler
-n64-ang2 mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=angrylion mupen64plus-rsp-plugin=cxd4 mupen64plus-cpucore=dynamic_recompiler
-3ds-vk azahar 3ds 3ds/contoh.3dsx gs_vulkan=1 citra_graphics_api=Vulkan citra_resolution_factor=2
-3ds-gl azahar 3ds 3ds/contoh.3dsx citra_graphics_api=OpenGL citra_resolution_factor=2
-3ds-sw azahar 3ds 3ds/contoh.3dsx citra_graphics_api=Software
-ps3-vk rpcs3 ps3 ps3/cube.elf rpcs3_renderer=vulkan rpcs3_resolution_scale=100

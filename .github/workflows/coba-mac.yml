@@ -26,6 +26,7 @@ jobs:
           node uji/uji.mjs "$P/MacOS/Gaming Sanctuary" mac || true
           fi
           BARIS=60 python3 uji/langsung.py "$P/Resources/mesin" "$PWD/contoh" uji/coba-mac.txt 2>&1 | tee keluar/langsung.txt || true
+          sleep 15; for f in $(ls -t $HOME/Library/Logs/DiagnosticReports/gs-mesin* 2>/dev/null | head -4); do cp "$f" "keluar/crash-$(basename "$f" | tr -c 'A-Za-z0-9._\n-' _).txt"; done
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
         run: for f in keluar/*; do [ -f "$f" ] && mv "$f" "keluar/${{ matrix.os }}-$(basename "$f")"; done; gh release upload uji keluar/* --clobber
