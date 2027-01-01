@@ -1,3 +1,8 @@
-# 69c mesin-saja
-n64-dasar mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True
-n64-fb0 mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=False
+# 70a
+ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x
+psp-vk ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544
+psp-vk-noab ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544 env:MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0
+psp-vk-sync ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544 env:MVK_CONFIG_SYNCHRONOUS_QUEUE_SUBMITS=1 env:MVK_CONFIG_DEBUG=1
+psp-gl ppsspp psp psp/contoh.elf ppsspp_backend=auto ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544
+ps3-vk rpcs3 ps3 ps3/cube.elf gs_vulkan=1 rpcs3_renderer=vulkan rpcs3_resolution_scale=100
+n64-gl mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-43screensize=640x480 mupen64plus-cpucore=dynamic_recompiler mupen64plus-EnableFBEmulation=True

@@ -10,7 +10,7 @@ def uji(nama,inti,ko,game,op):
         r=D2+'/rpcs3/dev_flash'; os.makedirs(r+'/sys/external'); os.makedirs(r+'/vsh/etc'); open(r+'/vsh/etc/version.txt','w').write('release:04.9300:\n'); [open(r+'/sys/external/'+n+'.sprx','w').close() for n in ('liblv2','libsysmodule')]
         game=D+'/cube.elf'; subprocess.check_call(['curl','-fsSLo',game,'https://raw.githubusercontent.com/RPCS3/rpcs3/master/bin/test/gs_gcm_cube.elf'])
     else: game=f'{C}/{game}'
-    p=subprocess.Popen([M+('/gs-mesin.exe' if os.name=='nt' else '/gs-mesin'),f'{M}/inti/{inti}_libretro{EKS}',D2,D2,'k'*16],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=lg,cwd=D2,env={**os.environ,**({'DYLD_INSERT_LIBRARIES':os.environ['GS_INTIP']} if os.environ.get('GS_INTIP') else {})})
+    p=subprocess.Popen([M+('/gs-mesin.exe' if os.name=='nt' else '/gs-mesin'),f'{M}/inti/{inti}_libretro{EKS}',D2,D2,'k'*16],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=lg,cwd=D2,env={**os.environ,**dict(x[4:].split('=',1) for x in op if x[:4]=='env:'),**({'DYLD_INSERT_LIBRARIES':os.environ['GS_INTIP']} if os.environ.get('GS_INTIP') else {})})
     H=[nama]
     try:
         b=b'?'
@@ -22,7 +22,7 @@ def uji(nama,inti,ko,game,op):
             a=f.read(2); n=a[1]&127; n=struct.unpack('>H',f.read(2))[0] if n==126 else struct.unpack('>Q',f.read(8))[0] if n==127 else n; return f.read(n)
         def q(b):
             n=len(b); s.sendall(bytes([0x82])+(bytes([128|n]) if n<126 else bytes([128|126])+struct.pack('>H',n))+b'\0\0\0\0'+b); return baca()
-        for o in op: k,v=o.split('=',1); q(b'O'+k.encode()+b'\0'+v.replace('_',' ').encode()+b'\0') if k=='pcsx2_renderer' else q(b'O'+k.encode()+b'\0'+v.encode()+b'\0')
+        for o in [x for x in op if x[:4]!='env:']: k,v=o.split('=',1); q(b'O'+k.encode()+b'\0'+v.replace('_',' ').encode()+b'\0') if k=='pcsx2_renderer' else q(b'O'+k.encode()+b'\0'+v.encode()+b'\0')
         t=time.time(); r=q(b'L'+game.encode()+b'\0'); H.append(f'muat={r[0]} {time.time()-t:.1f}dtk'); 
         if r[0]:
             J=b'J'+bytes([1,1,0])+b'\0'*22; W=[]; t=time.time(); u=None
