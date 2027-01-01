@@ -73,6 +73,60 @@ index 4f2ff83..e8294f0 100644
      }
  
      @Override
+diff --git a/android/app/src/main/java/org/vita3k/emulator/Emulator.java b/android/app/src/main/java/org/vita3k/emulator/Emulator.java
+index 32a2888..02a3b57 100644
+--- a/android/app/src/main/java/org/vita3k/emulator/Emulator.java
++++ b/android/app/src/main/java/org/vita3k/emulator/Emulator.java
+@@ -215,6 +215,8 @@ public class Emulator extends SDLActivity
+         prepareComposeHostTree();
+         setWindowStyle(true);
+         applyImmersiveMode();
++        setRequestedOrientation(0);
++        registerBackGesture();
+         refreshNativeDisplayRotation();
+ 
+         currentGameId = resolveCurrentTitleId(getIntent());
+@@ -247,6 +249,7 @@ public class Emulator extends SDLActivity
+     @Override
+     public void onConfigurationChanged(Configuration newConfig) {
+         super.onConfigurationChanged(newConfig);
++        setRequestedOrientation(0);
+         refreshNativeDisplayRotation();
+     }
+ 
+@@ -285,6 +288,32 @@ public class Emulator extends SDLActivity
+         super.onSaveInstanceState(outState);
+     }
+ 
++    /** Mulai Android 16 tombol dan gestur Kembali tidak lagi datang sebagai tombol; tanpa ini game langsung tertutup. */
++    private void registerBackGesture() {
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
++                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
++                    () -> {
++                        if (nativeKeyboardRequested)
++                            dismissImeFromKeyboard(mTextEdit);
++                        else if (sessionViewModel != null)
++                            sessionViewModel.handleBackPressed(this);
++                    });
++        }
++    }
++
++    /**
++     * SDL meminta layar mendatar. Di tablet dan layar dalam foldable, posisi tegak juga nyaman (gambar di atas, tombol
++     * di bawah), jadi di sana pengguna bebas memutar.
++     */
++    @Override
++    public void setRequestedOrientation(int requestedOrientation) {
++        final boolean large = getResources().getConfiguration().smallestScreenWidthDp >= 600;
++        super.setRequestedOrientation(large
++                ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER
++                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
++    }
++
+     @Override
+     public void onBackPressed() {
+         if (sessionViewModel != null && sessionViewModel.handleBackPressed(this))
 diff --git a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java b/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
 index 51679da..6be8acc 100644
 --- a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
@@ -19416,6 +19470,48 @@ index 02aeca9..2c26f0f 100644
  
  #ifdef TRACY_ENABLE
      ZoneScoped; // Tracy - Track main function scope
+diff --git a/vita3k/renderer/src/vulkan/renderer.cpp b/vita3k/renderer/src/vulkan/renderer.cpp
+index c558563..198295d 100644
+--- a/vita3k/renderer/src/vulkan/renderer.cpp
++++ b/vita3k/renderer/src/vulkan/renderer.cpp
+@@ -280,6 +280,9 @@ static bool device_is_compatible(const vk::PhysicalDevice &device) {
+     for (const auto &extension : available_extensions)
+         required_extensions.erase(extension.extensionName);
+ 
++    for (const auto &extension : required_extensions)
++        LOG_WARN("GPU {} lacks {}", device.getProperties().deviceName.data(), extension);
++
+     return required_extensions.empty();
+ }
+ 
+@@ -1122,6 +1125,27 @@ void VKState::cleanup() {
+         descriptor.descriptors_idx = 0;
+     };
+ 
++    if (!device) {
++        // Mesin gambar gagal dibuat (GPU tidak cocok): belum ada apa pun di perangkat yang perlu dibereskan
++        if (instance) {
++            if (screen_renderer.surface) {
++                instance.destroySurfaceKHR(screen_renderer.surface);
++                screen_renderer.surface = nullptr;
++            }
++            if (debug_messenger) {
++                instance.destroyDebugUtilsMessengerEXT(debug_messenger);
++                debug_messenger = nullptr;
++            }
++            if (debug_report) {
++                instance.destroyDebugReportCallbackEXT(debug_report);
++                debug_report = nullptr;
++            }
++            instance.destroy();
++            instance = nullptr;
++        }
++        return;
++    }
++
+     device.waitIdle();
+ 
+     completions.stop(*this);
 diff --git a/vita3k/renderer/src/vulkan/screen_renderer.cpp b/vita3k/renderer/src/vulkan/screen_renderer.cpp
 index 99259fe..b1e5059 100644
 --- a/vita3k/renderer/src/vulkan/screen_renderer.cpp
@@ -19475,3 +19571,36 @@ index 0f70703..ade2d13 100644
      VkSurfaceKHR surface = VK_NULL_HANDLE;
      if (!SDL_Vulkan_CreateSurface(window, instance, nullptr, &surface)) {
          LOG_WARN("SDL_Vulkan_CreateSurface failed: {}", SDL_GetError());
+diff --git a/vita3k/sdl-frontend/src/session.cpp b/vita3k/sdl-frontend/src/session.cpp
+index 39db16a..0ee0228 100644
+--- a/vita3k/sdl-frontend/src/session.cpp
++++ b/vita3k/sdl-frontend/src/session.cpp
+@@ -40,6 +40,7 @@
+ #include <cstring>
+ #include <mutex>
+ #include <optional>
++#include <string_view>
+ 
+ namespace sdl_frontend {
+ 
+@@ -331,6 +332,20 @@ int run(EmuEnvState &emuenv, app::AppSessionController &session, AppLaunchReques
+ 
+         if (!session.initialize_renderer(frame_host)) {
+             LOG_ERROR("Failed to initialise renderer.");
++#ifdef __ANDROID__
++            {
++                bool indonesian = false;
++                if (SDL_Locale **locales = SDL_GetPreferredLocales(nullptr)) {
++                    indonesian = locales[0] && locales[0]->language
++                        && (std::string_view(locales[0]->language) == "id" || std::string_view(locales[0]->language) == "in");
++                    SDL_free(locales);
++                }
++                SDL_ShowAndroidToast(indonesian
++                        ? "GPU perangkat ini tidak cocok dengan Vulkan di emulator ini. Coba OpenGL di Setelan, Grafis."
++                        : "This GPU does not work with this emulator's Vulkan renderer. Try OpenGL in Settings, GPU.",
++                    1, -1, 0, 0);
++            }
++#endif
+             exit_code = -1;
+             cleanup_launch(app::AppSessionStopReason::LaunchFailure);
+             break;
