@@ -1,7 +1,7 @@
 // Gaming Sanctuary untuk Mac dan Windows. (c) 2026 Hamza Agung Sedayu. Hak cipta dilindungi.
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,net,nativeTheme,nativeImage,clipboard,session,WebContentsView,ShareMenu,screen}=require('electron');
 const fs=require('fs'),path=require('path'),z=require('zlib'),c=require('crypto'),{pathToFileURL,fileURLToPath}=require('url'),apk=require('./apk');
-const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||50,CANG=+process.env.GS_CANG||65,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
+const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||51,CANG=+process.env.GS_CANG||66,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
 if(process.env.GS_DATA)app.setPath('userData',process.env.GS_DATA);
 app.setName('Gaming Sanctuary');if(!app.requestSingleInstanceLock())app.quit();
 const U=(...p)=>path.join(app.getPath('userData'),...p),read=(f,d)=>{try{return fs.readFileSync(f,'utf8')}catch(e){return d||''}},rm=f=>{try{fs.rmSync(f,{recursive:true,force:true})}catch(e){}};
@@ -64,7 +64,7 @@ async function pasangCangkang(p,k){const dir=U('cangkang');rm(dir);fs.mkdirSync(
   if(WIN){const f=path.join(dir,'pasang.exe');fs.writeFileSync(f,b);spawn(f,['/S','/BUKA'],{detached:true,stdio:'ignore'}).unref();setTimeout(()=>app.quit(),300);return}
   const lama=path.resolve(process.execPath,'../../..'),ind=path.dirname(lama);if(!lama.endsWith('.app')||lama.includes('/AppTranslocation/')||lama.startsWith('/Volumes/')){ext(k.d&&k.d[jenis]||'https://github.com/hamuzasasuke/gaming-sanctuary/releases/latest');return}
   fs.accessSync(ind,fs.constants.W_OK);const f=path.join(dir,'a.zip');fs.writeFileSync(f,b);execFileSync('/usr/bin/ditto',['-xk',f,dir]);fs.rmSync(f);const baru=path.join(dir,'Gaming Sanctuary.app');execFileSync('/usr/bin/codesign',['--verify','--deep',baru]);
-  const sh=path.join(dir,'ganti.sh');fs.writeFileSync(sh,'#!/bin/sh\n# ganti.sh <pid> <lama> <baru>\nn=0; while kill -0 "$1" 2>/dev/null && [ $n -lt 150 ]; do sleep 0.2; n=$((n+1)); done\nrm -rf "$2.lama"; mv "$2" "$2.lama" || exit 1\nif /usr/bin/ditto "$3" "$2"; then rm -rf "$2.lama" "$3"; else rm -rf "$2"; mv "$2.lama" "$2"; fi\n/usr/bin/open "$2"\n',{mode:0o700});
+  const sh=path.join(dir,'ganti.sh');fs.writeFileSync(sh,'#!/bin/sh\n# ganti.sh <pid> <lama> <baru>\nn=0; while kill -0 "$1" 2>/dev/null && [ $n -lt 150 ]; do sleep 0.2; n=$((n+1)); done\nrm -rf "$2.lama"; mv "$2" "$2.lama" || exit 1\nif /usr/bin/ditto "$3" "$2"; then rm -rf "$2.lama" "$3"; else rm -rf "$2"; mv "$2.lama" "$2"; fi\nn=0; until /usr/bin/open "$2" || [ $n -ge 15 ]; do sleep 1; n=$((n+1)); done\nsleep 4; /usr/bin/pgrep -f "$2/Contents/MacOS/" >/dev/null || /usr/bin/open -n "$2"\n',{mode:0o700});
   spawn('/bin/sh',[sh,String(process.pid),lama,baru],{detached:true,stdio:'ignore'}).unref();setTimeout(()=>app.quit(),300)}
 // ---- berkas
 const FL=[{name:'Database Gaming Sanctuary',extensions:['dbgame','gz','json']},{name:'*',extensions:['*']}];
