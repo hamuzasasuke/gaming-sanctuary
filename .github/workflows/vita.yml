@@ -101,7 +101,7 @@ jobs:
         key: vitad-${{ matrix.abi }}-${{ github.run_id }}
         restore-keys: vitad-${{ matrix.abi }}-
     - if: matrix.abi == 'linux'
-      run: sudo apt-get update -q; cd s; bash .ci/setup-linux.sh
+      run: sudo apt-get update -q; cd s; sed -i '/libboost-program/d' .ci/setup-linux.sh; bash .ci/setup-linux.sh
     - if: matrix.abi == 'mac'
       run: cd s; bash .ci/setup-macos.sh
     - if: matrix.abi == 'win'
