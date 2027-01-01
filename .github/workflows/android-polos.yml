@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   rakit:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 75
     defaults: {run: {shell: bash, working-directory: android-polos}}
     steps:
