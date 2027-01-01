@@ -1,7 +1,7 @@
 // Gaming Sanctuary untuk Mac dan Windows. (c) 2026 Hamza Agung Sedayu. Hak cipta dilindungi.
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,net,nativeTheme,nativeImage,clipboard,session,WebContentsView,ShareMenu,screen}=require('electron');
 const fs=require('fs'),path=require('path'),z=require('zlib'),c=require('crypto'),{pathToFileURL,fileURLToPath}=require('url'),apk=require('./apk');
-const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||51,CANG=+process.env.GS_CANG||66,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
+const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||52,CANG=+process.env.GS_CANG||67,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
 if(process.env.GS_DATA)app.setPath('userData',process.env.GS_DATA);
 app.setName('Gaming Sanctuary');if(!app.requestSingleInstanceLock())app.quit();
 const U=(...p)=>path.join(app.getPath('userData'),...p),read=(f,d)=>{try{return fs.readFileSync(f,'utf8')}catch(e){return d||''}},rm=f=>{try{fs.rmSync(f,{recursive:true,force:true})}catch(e){}};

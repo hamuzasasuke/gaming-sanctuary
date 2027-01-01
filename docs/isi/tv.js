@@ -28,7 +28,7 @@ function punya(i){var k=D.tg&&D.tg.length===D.n?D.tg[i]:0,a=Math.abs(k);if(a&&L[
 function isi(i){siap(function(){var e=$('trx'),t,b;if(!e||+e.dataset.n!==i||!(t=punya(i)))return;
   e.innerHTML='<div class="sub s0">Trailer</div><button class="trl" data-tv="rinci" aria-label="Putar trailer"><img alt="" src="https://i.ytimg.com/vi/'+t.v+'/hqdefault.jpg"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></button>'+(t.k?'<p class="trk"><span>Trailer versi konsol lain:</span> <span translate="no">'+esc(t.k)+'</span></p>':'');
   e.querySelector('img').onerror=function(){this.remove()};
-  if(!t.k&&(b=$('sheet').querySelector('.vid [data-yt="0"]'))){b.parentNode.classList.add('dua');b.remove()}})}
+  if((b=$('sheet').querySelector('.vid [data-yt="0"]'))){b.parentNode.classList.add('dua');b.remove()}})}
 var bingkai=function(){var e=$('trv');return e?e.querySelector('iframe'):null};
 function rinci(){var e=$('trx'),i=+e.dataset.n,t=punya(i);if(!t||rn)return;rn={v:t.v,i:i};var d=document.createElement('div');d.id='trv';e.querySelector('.trl').hidden=true;e.insertBefore(d,e.querySelector('.trl'));main()}
 function main(){clearTimeout(jaga);$('trv').innerHTML='';jaga=setTimeout(function(){rgagal(GL,1)},25000);H.trailer(true)}
