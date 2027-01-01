@@ -21,8 +21,10 @@ jobs:
           A=$([ $(uname -m) = arm64 ] && echo arm64 || echo x64); node rakit.mjs darwin $A; python3 dmg.py $A >/dev/null; mkdir -p "$HOME/Applications"; ditto "hasil/Gaming Sanctuary-darwin-$A/Gaming Sanctuary.app" "$HOME/Applications/Gaming Sanctuary.app"; rm -f keluar/*
           codesign --verify --deep --strict "$HOME/Applications/Gaming Sanctuary.app" && echo TANDA-TANGAN-OK
           P="$HOME/Applications/Gaming Sanctuary.app/Contents"; sw_vers > keluar/sistem.txt; system_profiler SPDisplaysDataType SPHardwareDataType | grep -E "Chipset|Metal|Model|Memory|Chip" >> keluar/sistem.txt
+          if ! grep -q mesin-saja uji/coba-mac.txt; then
           node uji/penuh.mjs "$P/MacOS/Gaming Sanctuary" mac || true
           node uji/uji.mjs "$P/MacOS/Gaming Sanctuary" mac || true
+          fi
           BARIS=60 python3 uji/langsung.py "$P/Resources/mesin" "$PWD/contoh" uji/coba-mac.txt 2>&1 | tee keluar/langsung.txt || true
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
