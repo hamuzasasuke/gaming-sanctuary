@@ -10,7 +10,7 @@ def uji(nama,inti,ko,game,op):
         r=D2+'/rpcs3/dev_flash'; os.makedirs(r+'/sys/external'); os.makedirs(r+'/vsh/etc'); open(r+'/vsh/etc/version.txt','w').write('release:04.9300:\n'); [open(r+'/sys/external/'+n+'.sprx','w').close() for n in ('liblv2','libsysmodule')]
         game=D+'/cube.elf'; subprocess.check_call(['curl','-fsSLo',game,'https://raw.githubusercontent.com/RPCS3/rpcs3/master/bin/test/gs_gcm_cube.elf'])
     else: game=f'{C}/{game}'
-    p=subprocess.Popen([M+('/gs-mesin.exe' if os.name=='nt' else '/gs-mesin'),f'{M}/inti/{inti}_libretro{EKS}',D2,D2,'k'*16],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=lg,cwd=D2)
+    p=subprocess.Popen([M+('/gs-mesin.exe' if os.name=='nt' else '/gs-mesin'),f'{M}/inti/{inti}_libretro{EKS}',D2,D2,'k'*16],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=lg,cwd=D2,env={**os.environ,**({'DYLD_INSERT_LIBRARIES':os.environ['GS_INTIP']} if os.environ.get('GS_INTIP') else {})})
     H=[nama]
     try:
         b=b'?'
