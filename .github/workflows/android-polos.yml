@@ -1,0 +1,34 @@
+name: Android Polos
+# merakit, menerbitkan, dan menguji android-polos/ di macOS asli. Versi diambil dari android-polos/versi.txt
+on:
+  push:
+    branches: [android-polos]
+    paths: ['android-polos/**', '.github/workflows/android-polos.yml']
+permissions:
+  contents: write
+jobs:
+  rakit:
+    runs-on: macos-latest
+    timeout-minutes: 75
+    defaults: {run: {shell: bash, working-directory: android-polos}}
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash rakit.sh
+      - name: Terbitkan sebagai prarilis
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          V=$(sed -n 1p versi.txt); T=android-polos-$V
+          # versi yang sudah diumumkan di main tidak boleh ditimpa
+          if curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/main/android-polos/versi.json" | grep -q "\"versi\": \"$V\""; then echo "Versi $V sudah terbit, naikkan versi.txt"; exit 1; fi
+          gh release view $T >/dev/null 2>&1 || gh release create $T --prerelease --target ${{ github.sha }} --title "Android Polos $V" --notes "$(tail -n +3 versi.txt | sed 's/^/- /')"
+          cp keluar/versi.json /tmp/versi.json; gh release upload $T keluar/* --clobber
+      - name: Uji
+        env: {MANIFES: /tmp/versi.json, ARG: '-accel off', BOOT: '90'}
+        run: bash uji.sh 2>&1 | tee uji.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-uji
+          path: |
+            android-polos/hasil-uji
+            android-polos/uji.txt
