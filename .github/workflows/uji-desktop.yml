@@ -9,19 +9,26 @@ jobs:
       - run: docker run --rm --user $(id -u):$(id -g) -v $PWD/vita/uji/app:/src -w /src vitasdk/vitasdk:latest sh -c "cmake -B build && cmake --build build"
       - uses: actions/upload-artifact@v4
         with: { name: gsuji, path: vita/uji/app/build/gsuji.vpk }
-  linux:
-    needs: app
-    runs-on: ubuntu-26.04
+  kemas-mac:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh run download $(cat vita/ujidesk/run.txt) -n desktop-mac; bash vita/kemas_mac.sh
+        env: { GH_TOKEN: '${{ github.token }}' }
+      - uses: actions/upload-artifact@v4
+        with: { name: mac-jadi, path: Gaming-Sanctuary-PS-Vita-Mac-Apple-Silicon.zip, compression-level: 0 }
+  mac:
+    needs: [app, kemas-mac]
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: gsuji }
-      - run: gh run download $(cat vita/ujidesk/run.txt) -n desktop-linux; mkdir app; tar xzf hasil.tgz -C app; ls app
-        env: { GH_TOKEN: '${{ github.token }}' }
-      - uses: jurplel/install-qt-action@v4
-        with: { version: '6.11.2', modules: qtmultimedia, cache: true, aqtsource: 'git+https://github.com/miurahr/aqtinstall.git@f383b3c7d9658e881bd8ce8810057393bd934ee1' }
-      - run: |
-          sudo apt-get update -q; sudo apt-get install -yq mesa-vulkan-drivers libegl1 libgl1-mesa-dri xvfb imagemagick xdotool openbox libgstreamer-plugins-bad1.0-0 >/dev/null; bash vita/ujidesk/linux.sh
+      - uses: actions/download-artifact@v4
+        with: { name: mac-jadi }
+      - run: unzip -q Gaming-Sanctuary-PS-Vita-Mac-Apple-Silicon.zip; bash vita/ujidesk/mac.sh
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: uji-linux, path: h }
+        with: { name: 'uji-${{ matrix.os }}', path: h }
