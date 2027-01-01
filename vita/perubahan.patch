@@ -58,6 +58,21 @@ index 29949e0..bbab82b 100644
              android:preferMinimalPostProcessing="true"
              android:theme="@style/Theme.Design.NoActionBar"
              android:exported="true"
+diff --git a/android/app/src/main/java/org/vita3k/emulator/EmuSurface.java b/android/app/src/main/java/org/vita3k/emulator/EmuSurface.java
+index 4f2ff83..e8294f0 100644
+--- a/android/app/src/main/java/org/vita3k/emulator/EmuSurface.java
++++ b/android/app/src/main/java/org/vita3k/emulator/EmuSurface.java
+@@ -23,8 +23,9 @@ public class EmuSurface extends SDLSurface {
+ 
+     @Override
+     public void surfaceCreated(SurfaceHolder holder) {
+-        setSurfaceStatus(true);
++        // jendela milik SDL harus siap dulu sebelum mesin gambar boleh memakainya
+         super.surfaceCreated(holder);
++        setSurfaceStatus(true);
+     }
+ 
+     @Override
 diff --git a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java b/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
 index 51679da..6be8acc 100644
 --- a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
@@ -19401,3 +19416,62 @@ index 02aeca9..2c26f0f 100644
  
  #ifdef TRACY_ENABLE
      ZoneScoped; // Tracy - Track main function scope
+diff --git a/vita3k/renderer/src/vulkan/screen_renderer.cpp b/vita3k/renderer/src/vulkan/screen_renderer.cpp
+index 99259fe..b1e5059 100644
+--- a/vita3k/renderer/src/vulkan/screen_renderer.cpp
++++ b/vita3k/renderer/src/vulkan/screen_renderer.cpp
+@@ -202,7 +202,13 @@ bool ScreenRenderer::setup() {
+     // the only drawback for mailbox is that it draws more power, so maybe on a portable device use something else
+     // this one should always be available
+     present_mode = vk::PresentModeKHR::eImmediate;
+-    if (state.is_adreno_stock) {
++#ifdef __ANDROID__
++    // Mailbox membuat GPU menggambar terus tanpa henti: boros daya dan cepat panas di ponsel
++    constexpr bool prefer_fifo = true;
++#else
++    constexpr bool prefer_fifo = false;
++#endif
++    if (state.is_adreno_stock || prefer_fifo) {
+         // Stock Adreno drivers (notably Adreno 610/685) can stay at ~100% GPU
+         // with mailbox and freeze the device. FIFO is guaranteed by the Vulkan
+         // spec and throttles presentation to the display refresh rate.
+@@ -426,16 +432,18 @@ bool ScreenRenderer::acquire_swapchain_image() {
+ 
+     vk::Result acquire_result = vk::Result::eErrorOutOfDateKHR;
+ 
+-    current_frame++;
+-    if (current_frame == swapchain_size + 1)
+-        current_frame = 0;
+-
+     if (!ensure_swapchain()) {
+         current_cmd_buffer = nullptr;
+         swapchain_image_idx = 0xDEADBEAF;
+         return false;
+     }
+ 
++    // Dihitung setelah swapchain dipastikan: jumlah gambarnya bisa mengecil saat layar dibuat ulang (dilipat, diputar,
++    // atau kembali dari latar), dan indeks lama akan menunjuk semafor yang tidak ada
++    current_frame++;
++    if (current_frame > swapchain_size || current_frame >= image_acquired_semaphores.size())
++        current_frame = 0;
++
+     if (swapchain)
+         acquire_result = state.device.acquireNextImageKHR(swapchain,
+             next_image_timeout, image_acquired_semaphores[current_frame], vk::Fence(), &swapchain_image_idx);
+diff --git a/vita3k/sdl-frontend/src/frame_host.cpp b/vita3k/sdl-frontend/src/frame_host.cpp
+index 0f70703..ade2d13 100644
+--- a/vita3k/sdl-frontend/src/frame_host.cpp
++++ b/vita3k/sdl-frontend/src/frame_host.cpp
+@@ -58,6 +58,12 @@ VkSurfaceKHR FrameHost::create_surface(VkInstance instance) const {
+         return VK_NULL_HANDLE;
+     }
+ 
++#ifdef __ANDROID__
++    // SDL tidak memeriksa ini sendiri: saat kembali dari latar jendelanya bisa belum ada
++    if (!SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER, nullptr))
++        return VK_NULL_HANDLE;
++#endif
++
+     VkSurfaceKHR surface = VK_NULL_HANDLE;
+     if (!SDL_Vulkan_CreateSurface(window, instance, nullptr, &surface)) {
+         LOG_WARN("SDL_Vulkan_CreateSurface failed: {}", SDL_GetError());

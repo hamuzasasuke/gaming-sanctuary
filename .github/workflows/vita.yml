@@ -74,7 +74,7 @@ jobs:
       matrix:
         include:
         - abi: linux
-          os: ubuntu-24.04
+          os: ubuntu-26.04
           preset: ci-linux-clang
         - abi: mac
           os: macos-15-intel
@@ -106,7 +106,7 @@ jobs:
         key: vitad-${{ matrix.abi }}-${{ github.run_id }}
         restore-keys: vitad-${{ matrix.abi }}-
     - if: matrix.abi == 'linux'
-      run: sudo apt-get update -q; cd s; sed -i '/libboost-program/d;/gstreamer/d' .ci/setup-linux.sh; bash .ci/setup-linux.sh; sudo apt-get install -yq clang-20 lld-20 libstdc++-14-dev; sudo ln -sf /usr/bin/clang-20 /usr/local/bin/clang; sudo ln -sf /usr/bin/clang++-20 /usr/local/bin/clang++; sudo ln -sf /usr/bin/ld.lld-20 /usr/local/bin/ld.lld
+      run: cd s; bash .ci/setup-linux.sh
     - if: matrix.abi == 'mac'
       run: mkdir -p $HOME/b; printf '#!/bin/sh\nexec "$@"\n' > $HOME/b/ccache; chmod +x $HOME/b/ccache; echo $HOME/b >> $GITHUB_PATH; which ninja cmake || brew install ninja
     - if: matrix.abi == 'win'
