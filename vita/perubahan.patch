@@ -450,6 +450,25 @@ index 1eab3c2..70ca1de 100644
              DropdownMenuItem(
                  text = { Text(stringResource(R.string.apps_list_menu_about)) },
                  leadingIcon = {
+diff --git a/android/app/src/main/java/org/vita3k/emulator/ui/screens/InitialSetupScreen.kt b/android/app/src/main/java/org/vita3k/emulator/ui/screens/InitialSetupScreen.kt
+index 335813a..97cc045 100644
+--- a/android/app/src/main/java/org/vita3k/emulator/ui/screens/InitialSetupScreen.kt
++++ b/android/app/src/main/java/org/vita3k/emulator/ui/screens/InitialSetupScreen.kt
+@@ -67,8 +67,12 @@ import org.vita3k.emulator.data.FirmwareInstallState
+ import org.vita3k.emulator.data.FirmwareLinks
+ import org.vita3k.emulator.ui.components.HtmlText
+ 
+-private const val INITIAL_SETUP_INFO_HTML =
+-    """<div align="center">To get started, please install all PS Vita firmware files.<br><br>A comprehensive guide is available on the <a href="https://vita3k.org/quickstart">Quickstart</a> page.<br>Check the <a href="https://vita3k.org/compatibility">commercial</a> and <a href="https://github.com/Vita3K/homebrew-compatibility">homebrew</a> compatibility lists to see what currently runs.<br><br>Contributions are welcome on <a href="https://github.com/Vita3K/Vita3K">GitHub</a>, and additional help is available on <a href="https://discord.gg/6aGwQzh">Discord</a>.</div>"""
++private val INITIAL_SETUP_INFO_HTML: String
++    get() = if (java.util.Locale.getDefault().language in setOf("in", "id")) {
++        """<div align="center">Mulailah dengan memasang semua firmware PS Vita.<br><br>Panduan lengkap (bahasa Inggris) ada di <a href="https://vita3k.org/quickstart">halaman ini</a>.<br>Lihat juga <a href="https://vita3k.org/compatibility">daftar game yang sudah berjalan</a>.</div>"""
++    } else {
++        """<div align="center">To get started, please install all PS Vita firmware files.<br><br>A comprehensive guide is available on the <a href="https://vita3k.org/quickstart">Quickstart</a> page.<br>Check the <a href="https://vita3k.org/compatibility">compatibility list</a> to see what currently runs.</div>"""
++    }
+ 
+ private val setupPanelColor = Color(0xFF1F1D1C)
+ private val setupCardColor = Color(0xFF2B2B2B)
 diff --git a/android/app/src/main/java/org/vita3k/emulator/ui/screens/settings/SettingsSearch.kt b/android/app/src/main/java/org/vita3k/emulator/ui/screens/settings/SettingsSearch.kt
 index 6c486bd..2ffa347 100644
 --- a/android/app/src/main/java/org/vita3k/emulator/ui/screens/settings/SettingsSearch.kt
@@ -3626,7 +3645,7 @@ g{J)ayEAeL{(gUS5vhQ^U0000$8kp->>)lKIKjUzmhX4Qo
 
 diff --git a/android/app/src/main/res/values-ar/strings.xml b/android/app/src/main/res/values-ar/strings.xml
 new file mode 100644
-index 0000000..0cd24b2
+index 0000000..06724ce
 --- /dev/null
 +++ b/android/app/src/main/res/values-ar/strings.xml
 @@ -0,0 +1,699 @@
@@ -4230,7 +4249,7 @@ index 0000000..0cd24b2
 +    <string name="settings_emulator_ui_language_desc">حدد لغة الواجهة المستخدمة بواسطة واجهة Android.\nاستخدم افتراضي النظام لمطابقة لغة نظام التشغيل.</string>
 +    <string name="settings_emulator_storage_folder">مجلد تخزين النظام المُحاكى</string>
 +    <string name="settings_emulator_storage_folder_desc">تغيير موقع مجلد تخزين النظام المُحاكى.\nإذا نقلته إلى مجلد مختلف، فانقل بياناتك الحالية إليه يدوياً.</string>
-+    <string name="settings_emulator_share_log">مشاركة vita3k.log</string>
++    <string name="settings_emulator_share_log">مشاركة Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">فتح ورقة المشاركة في Android لملف سجل Gaming Sanctuary PS Vita الحالي حتى يمكن إرساله إلى Discord أو تطبيق آخر.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">فشل تحديد مجلد التخزين المحدد.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">فشل تبديل مجلد تخزين المحاكي.</string>
@@ -4399,7 +4418,7 @@ index 0000000..97a1cea
 +</resources>
 diff --git a/android/app/src/main/res/values-de/strings.xml b/android/app/src/main/res/values-de/strings.xml
 new file mode 100644
-index 0000000..2715b64
+index 0000000..d79c995
 --- /dev/null
 +++ b/android/app/src/main/res/values-de/strings.xml
 @@ -0,0 +1,712 @@
@@ -4988,7 +5007,7 @@ index 0000000..2715b64
 +    <string name="settings_emulator_ui_language_desc">Sprache der Android-Benutzeroberfläche auswählen.\nMit „Systemstandard“ wird die Sprache des Betriebssystems verwendet.</string>
 +    <string name="settings_emulator_storage_folder">Speicherordner des emulierten Systems</string>
 +    <string name="settings_emulator_storage_folder_desc">Speicherort des emulierten Systems ändern.\nWenn du einen anderen Ordner auswählst, verschiebe deine vorhandenen Daten manuell dorthin.</string>
-+    <string name="settings_emulator_share_log">vita3k.log teilen</string>
++    <string name="settings_emulator_share_log">Gaming Sanctuary PS Vita.log teilen</string>
 +    <string name="settings_emulator_share_log_desc">Android-Freigabemenü für die aktuelle Gaming Sanctuary PS Vita-Protokolldatei öffnen, um sie an Discord oder eine andere App zu senden.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">Der ausgewählte Speicherordner konnte nicht gefunden werden.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Der Speicherordner des Emulators konnte nicht gewechselt werden.</string>
@@ -6032,7 +6051,7 @@ index 0000000..1c284f4
 +</resources>
 diff --git a/android/app/src/main/res/values-fr/strings.xml b/android/app/src/main/res/values-fr/strings.xml
 new file mode 100644
-index 0000000..7eed85a
+index 0000000..873b083
 --- /dev/null
 +++ b/android/app/src/main/res/values-fr/strings.xml
 @@ -0,0 +1,712 @@
@@ -6621,7 +6640,7 @@ index 0000000..7eed85a
 +    <string name="settings_emulator_ui_language_desc">Sélectionnez la langue de l\'interface utilisée par l\'interface Android.\nUtilisez « Par défaut du système » pour suivre la langue du système d\'exploitation.</string>
 +    <string name="settings_emulator_storage_folder">Dossier de stockage du système émulé</string>
 +    <string name="settings_emulator_storage_folder_desc">Modifier l\'emplacement du dossier de stockage du système émulé.\nSi vous déplacez vers un dossier différent, déplacez manuellement vos données existantes.</string>
-+    <string name="settings_emulator_share_log">Partager vita3k.log</string>
++    <string name="settings_emulator_share_log">Partager Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Ouvrir la feuille de partage Android pour le fichier journal Gaming Sanctuary PS Vita actuel afin qu\'il puisse être envoyé sur Discord ou une autre application.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">Échec de la résolution du dossier de stockage sélectionné.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Échec du changement de dossier de stockage de l\'émulateur.</string>
@@ -6750,104 +6769,104 @@ index 0000000..7eed85a
 +</resources>
 diff --git a/android/app/src/main/res/values-in/strings.xml b/android/app/src/main/res/values-in/strings.xml
 new file mode 100644
-index 0000000..39bf291
+index 0000000..359cc47
 --- /dev/null
 +++ b/android/app/src/main/res/values-in/strings.xml
-@@ -0,0 +1,680 @@
+@@ -0,0 +1,712 @@
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources>
 +    <!-- App name -->
-+    <string name="app_name">Vita3k</string>
++    <string name="app_name">Gaming Sanctuary PS Vita</string>
 +    <!-- Common actions -->
 +    <string name="action_ok">Oke</string>
 +    <string name="action_cancel">Batal</string>
 +    <string name="action_delete">Hapus</string>
-+    <string name="action_yes">Iya </string>
-+    <string name="action_no">Tidak </string>
-+    <string name="action_back">Kembali </string>
-+    <string name="action_install">Install </string>
++    <string name="action_yes">Ya</string>
++    <string name="action_no">Tidak</string>
++    <string name="action_back">Kembali</string>
++    <string name="action_install">Pasang</string>
 +    <!-- Compatibility states -->
-+    <string name="compat_unknown">Gak ditahui</string>
-+    <string name="compat_nothing">Gak ada</string>
-+    <string name="compat_bootable">Di Booting aja</string>
++    <string name="compat_unknown">Belum diketahui</string>
++    <string name="compat_nothing">Tidak jalan</string>
++    <string name="compat_bootable">Hanya bisa dibuka</string>
 +    <string name="compat_intro">Intro</string>
 +    <string name="compat_menu">Menu</string>
-+    <string name="compat_ingame_less">Dalam Permainan-</string>
-+    <string name="compat_ingame_more">Dalam Permainan+</string>
-+    <string name="compat_playable">Dapat Dimainkan</string>
++    <string name="compat_ingame_less">Masuk permainan -</string>
++    <string name="compat_ingame_more">Masuk permainan +</string>
++    <string name="compat_playable">Bisa dimainkan</string>
 +    <!-- App action groups -->
 +    <string name="action_group_delete">Hapus</string>
-+    <string name="action_group_other">Yang lain</string>
++    <string name="action_group_other">Lainnya</string>
 +    <!-- App action labels -->
 +    <string name="app_action_application">Aplikasi</string>
-+    <string name="app_action_save_data">Simpan Data</string>
-+    <string name="app_action_patch">Tambalan</string>
++    <string name="app_action_save_data">Data simpanan</string>
++    <string name="app_action_patch">Pembaruan</string>
 +    <string name="app_action_dlc">Konten tambahan</string>
 +    <string name="app_action_license">Lisensi</string>
 +    <string name="app_action_shader_cache">Shader Cache</string>
 +    <string name="app_action_shader_log">Log Shader</string>
 +    <string name="app_action_export_textures">Ekspor Tekstur</string>
 +    <string name="app_action_import_textures">Impor Tekstur</string>
-+    <string name="app_action_reset_last_played">Reset waktu main</string>
++    <string name="app_action_reset_last_played">Hapus waktu main</string>
 +    <!-- Apps list screen -->
 +    <string name="apps_list_app_title">Gaming Sanctuary PS Vita</string>
 +    <plurals name="apps_list_n_selected">
 +        <item quantity="other">%1$d Pilihan</item>
 +    </plurals>
-+    <string name="apps_list_cd_install">Instal</string>
++    <string name="apps_list_cd_install">Pasang</string>
 +    <string name="apps_list_cd_exit_selection">Keluar dari pilihan</string>
 +    <string name="apps_list_cd_select_all">Pilih Semua</string>
 +    <string name="apps_list_cd_delete_selected">Hapus pilihan</string>
-+    <string name="apps_list_cd_search">Mencari</string>
-+    <string name="apps_list_cd_sort">Sortir</string>
-+    <string name="apps_list_cd_toggle_view">Alihkan lihat </string>
-+    <string name="apps_list_cd_refresh">Barui</string>
-+    <string name="apps_list_cd_more_options">Opsi lebih</string>
++    <string name="apps_list_cd_search">Cari</string>
++    <string name="apps_list_cd_sort">Urutkan</string>
++    <string name="apps_list_cd_toggle_view">Ganti tampilan</string>
++    <string name="apps_list_cd_refresh">Muat ulang</string>
++    <string name="apps_list_cd_more_options">Pilihan lain</string>
 +    <string name="apps_list_cd_close_search">Tutup pencarian</string>
 +    <string name="apps_list_cd_selected">Pilihan</string>
-+    <string name="apps_list_menu_users">Manajemen Pengguna</string>
++    <string name="apps_list_menu_users">Pengguna</string>
 +    <string name="apps_list_menu_welcome">Selamat Datang</string>
 +    <string name="apps_list_menu_check_updates">Periksa Pembaruan</string>
 +    <string name="apps_list_menu_about">Tentang</string>
-+    <string name="apps_list_search_placeholder">Mencari aplikasi</string>
++    <string name="apps_list_search_placeholder">Cari game</string>
 +    <string name="apps_list_sort_title">Judul</string>
 +    <string name="apps_list_sort_last_played">Terakhir Dimainkan</string>
 +    <string name="apps_list_sort_compatibility">Kompatibilitas</string>
 +    <string name="apps_list_custom_config_badge">SPC</string>
-+    <string name="apps_list_empty_search">Gak ada aplikasi cocok \"%1$s\"</string>
-+    <string name="apps_list_empty_missing_firmware">Komponen firmware yang hilang: %1$s</string>
-+    <string name="apps_list_empty_firmware_title">Firmware yang Dibutuhkan</string>
-+    <string name="apps_list_empty_firmware_body">Instal komponen firmware PS Vita yang hilang agar aplikasi dapat berfungsi dengan benar.</string>
-+    <string name="apps_list_empty_firmware_missing_list_title">Komponen yang hilang</string>
-+    <string name="apps_list_empty_no_firmware">Gak ada firmware yang terpasang</string>
-+    <string name="apps_list_empty_missing_main_firmware">firmware Utama ga terinstal</string>
-+    <string name="apps_list_empty_no_apps">Ga ada aplikasi yang terinstall</string>
-+    <string name="apps_list_install_firmware">Instal Firmware</string>
-+    <string name="apps_list_install_app">Install aplikasi</string>
-+    <string name="apps_list_init_failed">Gagal menginstal emulator.</string>
++    <string name="apps_list_empty_search">Tidak ada game yang cocok dengan \"%1$s\"</string>
++    <string name="apps_list_empty_missing_firmware">Firmware yang belum ada: %1$s</string>
++    <string name="apps_list_empty_firmware_title">Firmware diperlukan</string>
++    <string name="apps_list_empty_firmware_body">Pasang firmware PS Vita yang belum ada supaya game berjalan dengan benar.</string>
++    <string name="apps_list_empty_firmware_missing_list_title">Yang belum ada</string>
++    <string name="apps_list_empty_no_firmware">Firmware belum dipasang</string>
++    <string name="apps_list_empty_missing_main_firmware">Firmware utama belum dipasang</string>
++    <string name="apps_list_empty_no_apps">Belum ada game</string>
++    <string name="apps_list_install_firmware">Pasang firmware</string>
++    <string name="apps_list_install_app">Pasang game</string>
++    <string name="apps_list_init_failed">Emulator gagal dijalankan.</string>
 +    <!-- App actions menu -->
-+    <string name="app_menu_information">Infomasi</string>
++    <string name="app_menu_information">Informasi</string>
 +    <string name="app_menu_delete">Hapus</string>
-+    <string name="app_menu_custom_config">Kostum Config</string>
++    <string name="app_menu_custom_config">Setelan khusus</string>
 +    <!-- User management -->
-+    <string name="user_management_title">Manajemen Pengguna</string>
-+    <string name="user_management_refresh">Barui Pengguna</string>
++    <string name="user_management_title">Pengguna</string>
++    <string name="user_management_refresh">Muat ulang pengguna</string>
 +    <string name="user_management_active_user">Pengguna Saat Ini</string>
 +    <string name="user_management_active_none">Tidak ada pengguna yang dipilih</string>
-+    <string name="user_management_active_badge">Aktifkan</string>
++    <string name="user_management_active_badge">Aktif</string>
 +    <string name="user_management_create_user">Buat pengguna baru</string>
 +    <string name="user_management_create_prompt">Buat profil pengguna Vita lokal untuk menyimpan data permainan, riwayat permainan, dan data aplikasi.</string>
-+    <string name="user_management_name_label">Nama user</string>
-+    <string name="user_management_switch_user">Pilih user</string>
-+    <string name="user_management_delete_user">Hapus user</string>
-+    <string name="user_management_delete_title">Hapus user</string>
++    <string name="user_management_name_label">Nama pengguna</string>
++    <string name="user_management_switch_user">Pilih pengguna</string>
++    <string name="user_management_delete_user">Hapus pengguna</string>
++    <string name="user_management_delete_title">Hapus pengguna</string>
 +    <string name="user_management_delete_message">Apa anda yakin mau menghapus pengguna \"%1$s\"?
 +\n\nSeluruh data pengguna akan hilang.</string>
 +    <string name="user_management_empty_title">Pengguna tidak ditemukan</string>
 +    <string name="user_management_empty_message">Buat pengguna untuk menyimpan data simpanan dan riwayat permainan.</string>
-+    <string name="user_management_created_success">Pengguna yang dibuat %1$s.</string>
-+    <string name="user_management_selected_success">Pengguna yang dipilih %1$s.</string>
-+    <string name="user_management_deleted_success">Pengguna yang dihapus %1$s.</string>
++    <string name="user_management_created_success">Pengguna %1$s dibuat.</string>
++    <string name="user_management_selected_success">Pengguna %1$s dipilih.</string>
++    <string name="user_management_deleted_success">Pengguna %1$s dihapus.</string>
 +    <string name="user_management_create_failed">Gagal untuk membuat pengguna.</string>
 +    <string name="user_management_select_failed">Gagal untuk memilih pengguna.</string>
 +    <string name="user_management_delete_failed">Gagal untuk menghapus pengguna.</string>
@@ -6866,7 +6885,7 @@ index 0000000..39bf291
 +    <string name="confirm_reset_playtime_this_app">aplikasi ini</string>
 +    <!-- Action progress / result -->
 +    <string name="action_deleting">Menghapus %1$s\u2026</string>
-+    <string name="action_applying">Terapkan tindakan</string>
++    <string name="action_applying">Menerapkan\u2026</string>
 +    <string name="action_done">Selesai</string>
 +    <string name="action_reset">Atur Ulang</string>
 +    <plurals name="batch_delete_success">
@@ -6879,26 +6898,26 @@ index 0000000..39bf291
 +    <string name="app_info_title">Informasi Aplikasi</string>
 +    <string name="app_info_cd_close">Tutup</string>
 +    <string name="app_info_field_title">Judul</string>
-+    <string name="app_info_field_serial">Seri</string>
++    <string name="app_info_field_serial">Nomor seri</string>
 +    <string name="app_info_field_app_version">Versi Aplikasi</string>
 +    <string name="app_info_field_category">Kategori</string>
-+    <string name="app_info_field_install_size">Ukuran Pasang</string>
++    <string name="app_info_field_install_size">Ukuran</string>
 +    <string name="app_info_field_play_time">Waktu Bermain</string>
 +    <string name="app_info_field_last_played">Terakhir Bermain</string>
-+    <string name="app_info_size_calculating">Kalkulasi\u2026</string>
++    <string name="app_info_size_calculating">Menghitung\u2026</string>
 +    <string name="app_info_size_unknown">Tidak Diketahui</string>
 +    <string name="app_info_size_kb">%1$d KB</string>
 +    <string name="app_info_size_mb">%1$.1f MB</string>
 +    <string name="app_info_size_gb">%1$.2f GB</string>
-+    <string name="app_info_playtime_never">Tidak Pernah Memainkan</string>
++    <string name="app_info_playtime_never">Belum pernah dimainkan</string>
 +    <string name="app_info_playtime_hm">%1$dj %2$dm</string>
 +    <string name="app_info_playtime_ms">%1$dm %2$dd</string>
 +    <string name="app_info_playtime_s">%1$dd</string>
-+    <string name="app_info_last_played_never">Tidak Pernah</string>
++    <string name="app_info_last_played_never">Belum pernah</string>
 +    <!-- About sheet -->
 +    <string name="about_build">Build: %1$s</string>
-+    <string name="about_revision">Revisikan: %1$s</string>
-+    <string name="about_legal_notice">Vita3k tidak memaklumi pembajakan. Anda harus men-dump sendiri permainan yang anda punya.</string>
++    <string name="about_revision">Revisi: %1$s</string>
++    <string name="about_legal_notice">Vita3K tidak membenarkan pembajakan. Pakai game yang Anda salin sendiri dari milik Anda.</string>
 +    <!-- Updates -->
 +    <string name="updates_check_title">Periksa Pembaruan</string>
 +    <string name="updates_check_progress">Memeriksa pembaruan…</string>
@@ -6907,61 +6926,61 @@ index 0000000..39bf291
 +    <string name="updates_official_available_title">Build Resmi Tersedia</string>
 +    <string name="updates_latest_build">Build Terakhir</string>
 +    <string name="updates_open_download_page">Membuka Halaman Unduh</string>
-+    <string name="updates_summary_available">Vita3k build terbaru telah tersedia.\n\nVersi sebelumnya: %1$s\nVersi Terakhir: %2$s</string>
-+    <string name="updates_summary_available_with_date">Vita3k build terbaru telah tersedia.\n\nVersi sebelumnya: %1$s\nVersi Terakhir: %2$s\nPerilisan: %3$s</string>
++    <string name="updates_summary_available">Gaming Sanctuary PS Vita build terbaru telah tersedia.\n\nVersi sebelumnya: %1$s\nVersi Terakhir: %2$s</string>
++    <string name="updates_summary_available_with_date">Gaming Sanctuary PS Vita build terbaru telah tersedia.\n\nVersi sebelumnya: %1$s\nVersi Terakhir: %2$s\nPerilisan: %3$s</string>
 +    <string name="updates_summary_custom_build">Anda saat ini menjalankan build tidak resmi atau PR build.\n\njika anda perbarui, anda akan beralih ke build resmi terakhir dan tidak lagi di buld kostum atau PR build ini.\n\nBuild resmi terakhir: %1$s</string>
 +    <string name="updates_summary_custom_build_with_date">Kamu saat ini menjalankan Build tidak resmi atau build PR.\n\nJika kamu perbarui, kamu akan beralih ke build resmi dan tidak lagi menggunakan build kustom atau build PR ini.\n\nBuild resmi terbaru: %1$s\n Diterbitkan: %2$s</string>
 +    <!-- Initial setup -->
-+    <string name="initial_setup_welcome_title">Selamat Datang di Vita3k</string>
-+    <string name="initial_setup_welcome_body">Vita3k adalah emulator sumber-terbuka Playstation Vita di tulis dalam C++ untuk Windows, Linux, macOS, dan Android. Emulator ini masih dalam tahap pengembangan aktif, jadi tanggapan maupun mencoba akan sangat di apresiasi.</string>
-+    <string name="initial_setup_piracy_notice">Vita3k tidak memaklumi pembajakan. Anda harus men-dump game yang anda punya sendiri.</string>
++    <string name="initial_setup_welcome_title">Selamat datang di Gaming Sanctuary PS Vita</string>
++    <string name="initial_setup_welcome_body">Aplikasi ini menjalankan game PS Vita milik Anda. Mesinnya dibangun dari Vita3K, emulator sumber terbuka yang masih terus dikembangkan, jadi belum semua game berjalan sempurna.</string>
++    <string name="initial_setup_piracy_notice">Pakai hanya game dan firmware milik Anda sendiri. Keduanya tidak disediakan di aplikasi ini.</string>
 +    <string name="initial_setup_firmware_title">Pasang firmware</string>
 +    <string name="initial_setup_firmware_body">Untuk memulai, pasang berkas firmware PS Vita berikut.</string>
-+    <string name="initial_setup_preinstall_title">Paket Pra-instalasi</string>
++    <string name="initial_setup_preinstall_title">Paket awal</string>
 +    <string name="initial_setup_main_title">Firmware Utama</string>
-+    <string name="initial_setup_font_title">Paket Font</string>
++    <string name="initial_setup_font_title">Paket huruf</string>
 +    <string name="initial_setup_download">Unduh</string>
 +    <string name="initial_setup_install_pup">Pasang</string>
-+    <string name="initial_setup_select_firmware_language">Pilih Bahasa Firmware</string>
++    <string name="initial_setup_select_firmware_language">Pilih bahasa firmware</string>
 +    <string name="initial_setup_status_installed">Terpasang</string>
-+    <string name="initial_setup_status_missing">Ada Yang hilang</string>
-+    <string name="initial_setup_status_optional">Opsi</string>
++    <string name="initial_setup_status_missing">Belum ada</string>
++    <string name="initial_setup_status_optional">Opsional</string>
 +    <string name="initial_setup_back">Kembali</string>
-+    <string name="initial_setup_next">Berikutnya</string>
-+    <string name="initial_setup_skip">Lewati untuk sekarang</string>
-+    <string name="initial_setup_open_library">Buka pustaka</string>
++    <string name="initial_setup_next">Lanjut</string>
++    <string name="initial_setup_skip">Lewati dulu</string>
++    <string name="initial_setup_open_library">Buka daftar game</string>
 +    <!-- In-game pause menu -->
 +    <string name="emulation_menu_title">Jeda</string>
-+    <string name="emulation_menu_subtitle">Sesi dalam-permainan</string>
++    <string name="emulation_menu_subtitle">Sedang bermain</string>
 +    <string name="emulation_menu_close">Tutup menu jeda</string>
 +    <string name="emulation_tab_session">Sesi</string>
-+    <string name="emulation_tab_controls">Kontrol</string>
-+    <string name="emulation_tab_controller">Kontroler</string>
++    <string name="emulation_tab_controls">Tombol layar</string>
++    <string name="emulation_tab_controller">Stik</string>
 +    <string name="emulation_tab_settings">Pengaturan</string>
-+    <string name="emulation_resume">Lanjut</string>
++    <string name="emulation_resume">Lanjutkan</string>
 +    <string name="emulation_pause">Jeda</string>
 +    <string name="emulation_exit">Keluar</string>
-+    <string name="emulation_exit_title">Keluar permainan?</string>
-+    <string name="emulation_exit_message">Kemajuan dalam-permainan yang tidak tersimpan akan hilang.</string>
-+    <string name="emulation_custom_config">Konfigurasi Kustom</string>
-+    <string name="emulation_custom_config_active">Ada setelan khusus. Untuk Game ini.</string>
-+    <string name="emulation_custom_config_inactive">Pakai setelan umum Untuk permainan ini.</string>
-+    <string name="emulation_create_config_short">Membuat</string>
-+    <string name="emulation_save_config_short">Menyimpan</string>
-+    <string name="emulation_reset_config_short">Set ulang</string>
++    <string name="emulation_exit_title">Keluar dari game?</string>
++    <string name="emulation_exit_message">Kemajuan yang belum disimpan di dalam game akan hilang.</string>
++    <string name="emulation_custom_config">Setelan khusus</string>
++    <string name="emulation_custom_config_active">Game ini memakai setelan khusus.</string>
++    <string name="emulation_custom_config_inactive">Game ini memakai setelan umum.</string>
++    <string name="emulation_create_config_short">Buat</string>
++    <string name="emulation_save_config_short">Simpan</string>
++    <string name="emulation_reset_config_short">Hapus</string>
 +    <string name="emulation_open_settings_short">Semua setelan</string>
 +    <string name="emulation_settings_saved">Pengaturan disimpan.</string>
-+    <string name="emulation_controls_show">Tampilkan Kontrol</string>
++    <string name="emulation_controls_show">Tampilkan tombol</string>
 +    <string name="emulation_controls_l2r2">Tampilkan L2/R2</string>
 +    <string name="emulation_controls_l3r3">Tampilkan L3/R3</string>
-+    <string name="emulation_controls_touch_switch">Mengganti layar sentuh</string>
-+    <string name="emulation_controls_hide_toggle">Sembunyikan pengalihan</string>
-+    <string name="emulation_controls_scale">Skala Overlay</string>
-+    <string name="emulation_controls_opacity">Skala Kegelapannya</string>
-+    <string name="emulation_controls_edit">Edit Tata Letak</string>
++    <string name="emulation_controls_touch_switch">Tombol ganti sentuh depan/belakang</string>
++    <string name="emulation_controls_hide_toggle">Tombol sembunyikan</string>
++    <string name="emulation_controls_scale">Ukuran tombol</string>
++    <string name="emulation_controls_opacity">Kejelasan tombol</string>
++    <string name="emulation_controls_edit">Atur letak tombol</string>
 +    <string name="emulation_controls_done">Selesai</string>
-+    <string name="emulation_controls_reset_layout">Atur Ulang Tata Letak</string>
-+    <string name="emulation_controls_editor_title">Edit Kontrol</string>
++    <string name="emulation_controls_reset_layout">Kembalikan letak tombol</string>
++    <string name="emulation_controls_editor_title">Atur tombol</string>
 +    <string name="emulation_runtime_note">Beberapa pengaturan berlaku setelah memulai ulang permainan.</string>
 +    <string name="settings_restart_required_title">Mulai Ulang Diperlukan</string>
 +    <string name="settings_restart_required_summary">Beberapa perubahan butuh memulai ulang aplikasi agar dapat berlaku sepenuhnya.</string>
@@ -6976,65 +6995,65 @@ index 0000000..39bf291
 +    <!-- Install bottom sheet -->
 +    <string name="install_sheet_title">Pasang Konten</string>
 +    <string name="install_firmware_title">Firmware (PUP)</string>
-+    <string name="install_firmware_desc">Pasang PS Vita frimware</string>
++    <string name="install_firmware_desc">Pasang firmware PS Vita</string>
 +    <string name="install_pkg_title">Paket (PKG)</string>
 +    <string name="install_pkg_desc">Pasang aplikasi .pkg atau DLC</string>
 +    <string name="install_archive_title">Arsip (ZIP/VPK)</string>
-+    <string name="install_archive_desc">Pasang dari .zip atau .vpk file</string>
++    <string name="install_archive_desc">Pasang dari file .zip atau .vpk</string>
 +    <string name="install_license_title">Lisensi</string>
-+    <string name="install_license_desc">Pasang .rif atau .bin file lisensi</string>
++    <string name="install_license_desc">Pasang file lisensi .rif atau .bin</string>
 +    <string name="install_progress_title">Memasang</string>
-+    <string name="install_result_success_title">Pemasangan Sukses</string>
-+    <string name="install_result_partial_title">Pemasangan Selesai</string>
-+    <string name="install_result_failed_title">Pemasangan Gagal</string>
++    <string name="install_result_success_title">Berhasil dipasang</string>
++    <string name="install_result_partial_title">Selesai sebagian</string>
++    <string name="install_result_failed_title">Gagal dipasang</string>
 +    <string name="install_notification_channel_name">Proses Pemasangan</string>
-+    <string name="install_notification_channel_desc">Jaga pemasangan konten tetap berjalan sementara Vita3k sedang di latar belakang.</string>
++    <string name="install_notification_channel_desc">Jaga pemasangan konten tetap berjalan sementara Gaming Sanctuary PS Vita sedang di latar belakang.</string>
 +    <string name="install_archive_source_title">Pasang Arsip</string>
-+    <string name="install_archive_source_message">Pilih satu arsip file atau folder yang di dalamnya tersedia .zip dan .vpk arsip.</string>
-+    <string name="install_archive_source_file">Pilih arsip file</string>
-+    <string name="install_archive_source_folder">Pilih arsip folder</string>
++    <string name="install_archive_source_message">Pilih satu file .zip atau .vpk, atau folder yang berisi file-file itu.</string>
++    <string name="install_archive_source_file">Pilih file</string>
++    <string name="install_archive_source_folder">Pilih folder</string>
 +    <string name="install_license_source_title">Pasang Lisensi</string>
 +    <string name="install_license_source_message">Pilih file lisensi atau masukkan kunci zRIF secara manual.</string>
-+    <string name="install_delete_firmware_file">Hapus firmware setelah memasang</string>
-+    <string name="install_delete_package_file">Hapus file package setelah memasang</string>
-+    <string name="install_delete_archive_files">Hapus file-file arsip setelah memasang</string>
-+    <string name="install_delete_license_file">Hapus file lisensi setelah memasang</string>
++    <string name="install_delete_firmware_file">Hapus file firmware setelah dipasang</string>
++    <string name="install_delete_package_file">Hapus file paket setelah dipasang</string>
++    <string name="install_delete_archive_files">Hapus file arsip setelah dipasang</string>
++    <string name="install_delete_license_file">Hapus file lisensi setelah dipasang</string>
 +    <!-- zRIF / license dialogs -->
 +    <string name="zrif_dialog_title">Masukkan kunci zRIF</string>
 +    <string name="zrif_dialog_hint">zRIF</string>
-+    <string name="license_required_title">Membutuhkan Lisensi</string>
-+    <string name="license_required_message">Tidak ada ditemukan lisensi secara otomatis.\nBagaimana anda ingin menyediakannya?</string>
++    <string name="license_required_title">Lisensi diperlukan</string>
++    <string name="license_required_message">Lisensi tidak ditemukan secara otomatis.\nBagaimana Anda ingin memberikannya?</string>
 +    <string name="license_select_file">Pilih file .bin / .rif</string>
 +    <string name="license_enter_zrif">Masukkan kunci zRIF secara manual</string>
 +    <!-- Install status messages (ViewModel) -->
 +    <string name="install_status_firmware">Memasang firmware</string>
 +    <string name="install_status_preparing">Menyiapkan\u2026</string>
-+    <string name="install_status_package">Memasang package\u2026</string>
++    <string name="install_status_package">Memasang paket\u2026</string>
 +    <string name="install_status_archive">Memasang arsip\u2026</string>
 +    <string name="install_status_archive_batch">Memasang arsip %1$d dari %2$d: %3$s\u2026</string>
 +    <string name="install_status_license">Memasang lisensi\u2026</string>
-+    <string name="install_success_firmware">Firmware %1$s berhasil diinstal.</string>
-+    <string name="install_failed_firmware">Firmware instalasi gagal.</string>
-+    <string name="install_success_package">Paket instalasi berhasil.</string>
-+    <string name="install_failed_package">Paket instalasi gagal.</string>
-+    <string name="install_success_archive">Arsip instalasi berhasil.</string>
-+    <string name="install_failed_archive">Arsip instalasi gagal.</string>
-+    <string name="install_success_archive_batch">Arsip(s) %1$d berhasil diinstal.</string>
-+    <string name="install_partial_archive_batch">Instalasi arsip selesai. %1$d berhasil, %2$d gagal.</string>
-+    <string name="install_failed_archive_batch">Instalasi arsip gagal untuk file(s) %1$d.</string>
-+    <string name="install_success_license">Lisensi berhasil di instal.</string>
++    <string name="install_success_firmware">Firmware %1$s berhasil dipasang.</string>
++    <string name="install_failed_firmware">Firmware gagal dipasang.</string>
++    <string name="install_success_package">Paket berhasil dipasang.</string>
++    <string name="install_failed_package">Paket gagal dipasang.</string>
++    <string name="install_success_archive">Game berhasil dipasang.</string>
++    <string name="install_failed_archive">Game gagal dipasang.</string>
++    <string name="install_success_archive_batch">%1$d arsip berhasil dipasang.</string>
++    <string name="install_partial_archive_batch">%1$d berhasil dipasang, %2$d gagal.</string>
++    <string name="install_failed_archive_batch">%1$d arsip gagal dipasang.</string>
++    <string name="install_success_license">Lisensi berhasil dipasang.</string>
 +    <string name="install_failed_license">Gagal memasang lisensi.</string>
 +    <string name="install_failed_license_zrif">Gagal membuat lisensi dari kunci zRIF.</string>
 +    <string name="install_error_archive_folder_empty">Folder yang dipilih tidak berisi arsip .zip atau .vpk.</string>
-+    <string name="install_error_read_license">Gagal membaca lisensi berkas.</string>
++    <string name="install_error_read_license">File lisensi gagal dibaca.</string>
 +    <string name="install_error_pkg_path_lost">Kesalahan internal: Jalur PKG hilang.</string>
 +    <string name="install_error_generic">Error: %1$s</string>
 +    <!-- Filter / sort sheet -->
-+    <string name="filter_title">Filter &amp; Lihat</string>
-+    <string name="filter_section_sort">Urut berdasarkan</string>
-+    <string name="filter_section_view">Mode melihat</string>
++    <string name="filter_title">Urutan dan tampilan</string>
++    <string name="filter_section_sort">Urutkan menurut</string>
++    <string name="filter_section_view">Tampilan</string>
 +    <string name="filter_view_list">Daftar</string>
-+    <string name="filter_view_grid">Kotak-kotak</string>
++    <string name="filter_view_grid">Kotak</string>
 +    <string name="filter_cd_open">Filter</string>
 +    <!-- Settings screen — general -->
 +    <string name="settings_title">Pengaturan</string>
@@ -7047,24 +7066,24 @@ index 0000000..39bf291
 +    <string name="settings_confirm_delete_custom_config_message">Ini akan menghapus konfigurasi khusus untuk %1$s dan kembali ke pengaturan global.</string>
 +    <string name="settings_confirm_clear_all_title">Hapus Semua Konfigurasi Kustom?</string>
 +    <string name="settings_confirm_clear_all_message">Ini akan menghapus semua file konfigurasi khusus per aplikasi. Tindakan ini tidak dapat dibatalkan.</string>
-+    <string name="settings_clear_all_custom_configs_success">Konfigurasi khusus %1$d telah dihapus.</string>
++    <string name="settings_clear_all_custom_configs_success">%1$d setelan khusus dihapus.</string>
 +    <string name="settings_unsaved_title">Perubahan Tidak Disimpan</string>
 +    <string name="settings_unsaved_message">Kamu belum menyimpan perubahan. Apa yang ingin kamu lakukan?</string>
 +    <string name="settings_discard">Buang</string>
 +    <string name="settings_reset_defaults">Kembalikan ke Awal</string>
-+    <string name="settings_confirm_reset_defaults_title">Kembalikan setelan standar?</string>
++    <string name="settings_confirm_reset_defaults_title">Kembalikan ke setelan awal?</string>
 +    <string name="settings_confirm_reset_defaults_message">Ini akan mengatur ulang formulir pengaturan saat ini ke pengaturan default emulator. Perubahan folder penyimpanan tidak akan disertakan sampai Anda mengubahnya secara terpisah.</string>
 +    <string name="settings_reset_defaults_done">Pengaturan telah direset ke default.</string>
 +    <string name="settings_save_and_exit">Simpan dan Keluar</string>
 +    <string name="settings_save_cd">Simpan pengaturan</string>
-+    <string name="settings_more_options">Pilihan lebih banyak</string>
-+    <string name="settings_search_placeholder">Mencari settingan\u2026</string>
++    <string name="settings_more_options">Pilihan lain</string>
++    <string name="settings_search_placeholder">Cari setelan\u2026</string>
 +    <string name="settings_search_results">Hasil Pencarian</string>
 +    <string name="settings_search_no_results">Tidak ada pengaturan yang cocok.</string>
 +    <string name="settings_success_title">Sukses</string>
 +    <string name="settings_scope_global">Hanya Global</string>
 +    <string name="settings_scope_per_app">Hanya per-aplikasi</string>
-+    <string name="settings_value_enabled">Aktifkan</string>
++    <string name="settings_value_enabled">Aktif</string>
 +    <string name="settings_value_disabled">Tidak Aktif</string>
 +    <string name="settings_cd_show_info">Tampilkan detail pengaturan</string>
 +    <!-- Settings tabs -->
@@ -7076,58 +7095,58 @@ index 0000000..39bf291
 +    <string name="settings_tab_controls">Kontrol</string>
 +    <string name="settings_tab_interface">Antarmuka</string>
 +    <string name="settings_tab_network">Jaringan</string>
-+    <string name="settings_tab_debug">Menjalankan debug</string>
-+    <string name="settings_tab_emulator">Emulasi</string>
++    <string name="settings_tab_debug">Pemeriksaan</string>
++    <string name="settings_tab_emulator">Emulator</string>
 +    <!-- Settings — Core tab -->
-+    <string name="settings_modules_mode">Mode modul muat</string>
++    <string name="settings_modules_mode">Cara memuat modul</string>
 +    <string name="settings_modules_automatic">Otomatis</string>
 +    <string name="settings_modules_automatic_desc">Otomatis pilih modul untuk memuat. Rekomendasi untuk banyak aplikasi.</string>
 +    <string name="settings_modules_auto_manual">Auto &amp; Manual</string>
 +    <string name="settings_modules_auto_manual_desc">Pilih mode ini untuk memuat modul-modul secara otomatis sebagai tambahan untuk modul yang dipilih dari list di sebelah kanan.</string>
 +    <string name="settings_modules_manual">Manual</string>
 +    <string name="settings_modules_manual_desc">Muat hanya modul-modul terpilih dari list. Diperuntukkan bagi pengguna tingkat lanjut.</string>
-+    <string name="settings_modules_list_title">Daftar Bagian Sistem</string>
-+    <string name="settings_modules_search">Mencari modul-modul\u2026</string>
++    <string name="settings_modules_list_title">Daftar modul</string>
++    <string name="settings_modules_search">Cari modul\u2026</string>
 +    <string name="settings_modules_no_firmware">Tidak ada modul yang tersedia. Pasang firmware dahulu.</string>
-+    <string name="settings_modules_firmware_language">Firmware Bahasa</string>
-+    <string name="settings_modules_firmware_language_desc">Pilih halaman firmware Playstation locale untuk dibuka di browser anda.</string>
++    <string name="settings_modules_firmware_language">Bahasa firmware</string>
++    <string name="settings_modules_firmware_language_desc">Pilih bahasa halaman firmware PlayStation yang dibuka di browser.</string>
 +    <string name="settings_modules_download_firmware">Unduh Firmware</string>
 +    <string name="settings_core_module_management">Pengelolaan Modul</string>
 +    <!-- Settings — CPU tab -->
-+    <string name="settings_cpu_opt">Aktifkan Optimasi CPU</string>
-+    <string name="settings_cpu_opt_desc">Aktifkan optimasi Dynarmic JIT. Meningkatkan performa.</string>
++    <string name="settings_cpu_opt">Percepat CPU</string>
++    <string name="settings_cpu_opt_desc">Memakai optimasi Dynarmic JIT. Meningkatkan performa.</string>
 +    <string name="settings_cpu_dynarmic_settings">Pengaturan Dynarmic</string>
 +    <!-- Settings — GPU tab -->
 +    <string name="settings_gpu_renderer_section">Renderer</string>
 +    <string name="settings_gpu_image_quality">Kualitas Gambar</string>
-+    <string name="settings_gpu_textures_shaders">Tekstur dan Shaders</string>
++    <string name="settings_gpu_textures_shaders">Tekstur dan shader</string>
 +    <string name="settings_gpu_shaders">Shader</string>
-+    <string name="settings_gpu_hacks">Peretasan</string>
-+    <string name="settings_gpu_android_driver_section">Kostum GPU Driver</string>
-+    <string name="settings_gpu_backend">Renderer Backend</string>
-+    <string name="settings_gpu_backend_desc">Pilih backend renderer yang di prefer. Vulkan di rekomendasikan untuk banyak sistem.</string>
-+    <string name="settings_gpu_graphics_device">Grafis Perangkat</string>
++    <string name="settings_gpu_hacks">Percepatan khusus</string>
++    <string name="settings_gpu_android_driver_section">Driver GPU lain</string>
++    <string name="settings_gpu_backend">Mesin gambar</string>
++    <string name="settings_gpu_backend_desc">Vulkan disarankan untuk hampir semua perangkat.</string>
++    <string name="settings_gpu_graphics_device">Perangkat grafis</string>
 +    <string name="settings_gpu_accuracy">Akurasi Rendering</string>
 +    <string name="settings_gpu_accuracy_desc">Tentukan tingkat akurasi renderer untuk Vulkan. Akurasi tinggi mungkin meningkatkan visual tapi menurunkan performa.</string>
 +    <string name="settings_gpu_accuracy_standard">Standar</string>
 +    <string name="settings_gpu_accuracy_high">Tinggi</string>
 +    <string name="settings_gpu_vsync">V-Sync</string>
 +    <string name="settings_gpu_vsync_desc">Aktifkan V-Sync untuk OpenGL. Mengurangi screen tearing/gangguan visual.</string>
-+    <string name="settings_gpu_disable_surface_sync">Non-aktif Surface Sync</string>
-+    <string name="settings_gpu_disable_surface_sync_desc">Speed hack, menonaktifkan (disable) ini akan mematikan sinkronisasi permukaan (surface syncing) antara CPU dan GPU.\nSinkronisasi permukaan dibutuhkan oleh beberapa game.\nMemberikan peningkatan performa besar jika dinonaktifkan (terutama saat upscaling aktif).</string>
-+    <string name="settings_gpu_async_pipeline">Proses Susunan Data Terpisah</string>
-+    <string name="settings_gpu_async_pipeline_desc">Memungkinkan kompilasi pipeline secara bersamaan pada beberapa thread yang berjalan bersamaan.\nHal ini mengurangi jeda kompilasi pipeline dengan mengorbankan gangguan grafis sementara.</string>
++    <string name="settings_gpu_disable_surface_sync">Matikan sinkronisasi permukaan</string>
++    <string name="settings_gpu_disable_surface_sync_desc">Mempercepat game dengan tidak menyamakan gambar antara CPU dan GPU.\nBeberapa game membutuhkannya. Kalau ada gambar yang hilang atau rusak, matikan pilihan ini.</string>
++    <string name="settings_gpu_async_pipeline">Siapkan shader di latar</string>
++    <string name="settings_gpu_async_pipeline_desc">Mengurangi game tersendat. Sebagian gambar bisa muncul sedikit terlambat.</string>
 +    <string name="settings_gpu_screen_filter">Filter Layar</string>
-+    <string name="settings_gpu_screen_filter_desc">Pilih gambar filter terakhir untuk diterapkan.</string>
-+    <string name="settings_gpu_resolution">Naikkan Resolusi Internal</string>
-+    <string name="settings_gpu_resolution_desc">Skalakan resolusi game dengan pengali.\nEksperimental: aplikasi tidak dijamin akan ditampilkan dengan benar pada lebih dari 1x.</string>
++    <string name="settings_gpu_screen_filter_desc">Pilih filter untuk gambar akhir di layar.</string>
++    <string name="settings_gpu_resolution">Resolusi</string>
++    <string name="settings_gpu_resolution_desc">Mengalikan resolusi asli game.\nMakin tinggi makin tajam dan makin berat. Kalau sebuah game salah gambar, pakai 1x.</string>
 +    <string name="settings_gpu_resolution_val">%1$d\u00D7%2$d (%3$s\u00D7)</string>
 +    <string name="settings_gpu_anisotropic">Filter anisotropik</string>
 +    <string name="settings_gpu_anisotropic_desc">Teknik untuk meningkatkan ketajaman tekstur yang miring relatif terhadap pengamat.\nTeknik ini tidak memiliki kekurangan, tetapi dapat memengaruhi kinerja pada GPU yang lebih lama.</string>
-+    <string name="settings_gpu_textures">Textur</string>
-+    <string name="settings_gpu_export_textures">Export Textur</string>
++    <string name="settings_gpu_textures">Tekstur</string>
++    <string name="settings_gpu_export_textures">Ekspor tekstur</string>
 +    <string name="settings_gpu_export_textures_desc">Ekspor tekstur yang digunakan oleh aplikasi ke folder tekstur.</string>
-+    <string name="settings_gpu_import_textures">Import Textur</string>
++    <string name="settings_gpu_import_textures">Impor tekstur</string>
 +    <string name="settings_gpu_import_textures_desc">Impor tekstur pengganti dari folder tekstur.</string>
 +    <string name="settings_gpu_texture_format">Format Ekspor Tekstur</string>
 +    <string name="settings_gpu_texture_format_desc">Format untuk mengekspor tekstur</string>
@@ -7135,23 +7154,23 @@ index 0000000..39bf291
 +    <string name="settings_gpu_fps_hack_desc">game ga dibatasi. Dapat menggandakan frame rate dari 30 FPS menjadi 60 FPS di beberapa game,\n tetapi dapat menyebabkan beberapa game berjalan dua kali lebih cepat.</string>
 +    <string name="settings_gpu_turbo_mode">Mode Turbo</string>
 +    <string name="settings_gpu_turbo_mode_desc">Menyediakan cara untuk memaksa GPU berjalan pada kecepatan clock maksimum yang memungkinkan. Batasan termal tetap akan diterapkan.</string>
-+    <string name="settings_gpu_shader_cache">Aktifkan Cache Shader</string>
-+    <string name="settings_gpu_shader_cache_desc">Aktifkan penembolokan shader. Mengurangi efek tersendat (stuttering) pada penggunaan aplikasi berikutnya.</string>
++    <string name="settings_gpu_shader_cache">Simpan shader</string>
++    <string name="settings_gpu_shader_cache_desc">Mengurangi tersendat saat game dibuka lagi.</string>
 +    <string name="settings_gpu_spirv_shader">Gunakan SPIR-V Shader (Vulkan)</string>
 +    <string name="settings_gpu_spirv_shader_desc">Teruskan shader Spir-V yang dihasilkan langsung ke driver.\nPerhatikan bahwa beberapa ekstensi yang bermanfaat akan dinonaktifkan, dan tidak semua GPU kompatibel dengan ini.</string>
-+    <string name="settings_gpu_memory_mapping">Pemetaan Memory</string>
-+    <string name="settings_gpu_memory_mapping_desc">Pemetaan memori meningkatkan kinerja, mengurangi penggunaan memori, dan memperbaiki banyak masalah grafis. Namun, mungkin tidak stabil pada beberapa GPU.</string>
-+    <string name="settings_gpu_custom_driver">Kostumisasi GPU Driver</string>
++    <string name="settings_gpu_memory_mapping">Pemetaan memori</string>
++    <string name="settings_gpu_memory_mapping_desc">Meningkatkan performa dan memperbaiki banyak masalah gambar. Di sebagian GPU bisa tidak stabil.</string>
++    <string name="settings_gpu_custom_driver">Driver GPU lain</string>
 +    <string name="settings_gpu_custom_driver_desc">Pilih driver GPU kustom yang terpasang untuk diinjeksikan. Instalasi driver memerlukan file ZIP driver GPU Android yang kompatibel dan tumpukan Qualcomm Vulkan yang didukung.</string>
 +    <string name="settings_gpu_custom_driver_default">Bawaan</string>
 +    <string name="settings_gpu_custom_driver_missing">%1$s (hilang)</string>
-+    <string name="settings_gpu_custom_driver_missing_desc">Pengendali hilang. Pilih standar atau pasang lagi.</string>
++    <string name="settings_gpu_custom_driver_missing_desc">Driver tidak ditemukan. Pilih bawaan atau pasang lagi.</string>
 +    <string name="settings_gpu_custom_driver_active_desc">Driver kustom yang dipilih telah dimuat dan aktif.</string>
 +    <string name="settings_gpu_custom_driver_fallback_desc">Driver kustom yang dipilih tidak dapat dimuat, sehingga Gaming Sanctuary PS Vita menggunakan driver sistem default sebagai gantinya.</string>
-+    <string name="settings_gpu_download_custom_driver">Unduh Pengendali</string>
-+    <string name="settings_gpu_install_custom_driver">Pasang Driver</string>
-+    <string name="settings_gpu_remove_custom_driver">Hapus pengendali yang dipilih</string>
-+    <string name="settings_gpu_memory_mapping_unsupported">Alat ini tidak dukung peta memori.</string>
++    <string name="settings_gpu_download_custom_driver">Unduh driver</string>
++    <string name="settings_gpu_install_custom_driver">Pasang driver</string>
++    <string name="settings_gpu_remove_custom_driver">Hapus driver yang dipilih</string>
++    <string name="settings_gpu_memory_mapping_unsupported">Perangkat ini tidak mendukung pemetaan memori.</string>
 +    <string name="settings_gpu_custom_driver_resolve_failed">Gagal menyelesaikan jalur arsip driver kustom.</string>
 +    <string name="settings_gpu_custom_driver_install_success">Driver kustom %1$s telah diinstal dan dimuat.</string>
 +    <string name="settings_gpu_custom_driver_install_fallback">Driver kustom %1$s telah diinstal, tetapi tidak dapat dimuat. Gaming Sanctuary PS Vita kembali menggunakan driver sistem bawaan.</string>
@@ -7160,11 +7179,11 @@ index 0000000..39bf291
 +    <string name="settings_gpu_custom_driver_selected_fallback">Gagal memuat driver kustom %1$s. Gaming Sanctuary PS Vita kembali menggunakan driver sistem bawaan.</string>
 +    <string name="settings_gpu_custom_driver_remove_success">Driver kustom %1$s telah dihapus.</string>
 +    <string name="settings_gpu_custom_driver_remove_failed">Gagal menghapus driver kustom %1$s.</string>
-+    <string name="settings_confirm_remove_custom_driver_title">Hapus pengendali khusus?</string>
++    <string name="settings_confirm_remove_custom_driver_title">Hapus driver ini?</string>
 +    <string name="settings_confirm_remove_custom_driver_message">Ini akan menghapus secara permanen driver kustom %1$s yang terpasang dari penyimpanan perangkat.</string>
 +    <!-- Settings — Audio tab -->
 +    <string name="settings_audio_output">Keluaran audio</string>
-+    <string name="settings_audio_features">Fitur-fitur</string>
++    <string name="settings_audio_features">Fitur</string>
 +    <string name="settings_audio_settings_section">Pengaturan Audio</string>
 +    <string name="settings_audio_backend">Backend Audio</string>
 +    <string name="settings_audio_backend_desc">Pilih backend audio.\nCubeb direkomendasikan untuk sebagian besar sistem.</string>
@@ -7181,21 +7200,21 @@ index 0000000..39bf291
 +    <string name="settings_camera_back">Kamera Belakang</string>
 +    <string name="settings_camera_back_desc">Pilih sumber kamera belakang. Warna Solid atau Gambar Statis dapat digunakan sebagai pengganti.</string>
 +    <string name="settings_camera_source">Sumber Kamera</string>
-+    <string name="settings_camera_solid_color">Warna Solid</string>
-+    <string name="settings_camera_static_image">Gambar Statis</string>
++    <string name="settings_camera_solid_color">Satu warna</string>
++    <string name="settings_camera_static_image">Gambar diam</string>
 +    <string name="settings_camera_color">Warna kamera</string>
-+    <string name="settings_camera_color_desc">Pilih warna cadangan yang digunakan saat sumber kamera adalah Warna padat.</string>
-+    <string name="settings_camera_image">Kamera gambar</string>
-+    <string name="settings_camera_image_desc">Pilih warna cadangan yang digunakan saat sumber kamera adalah Warna padat.</string>
-+    <string name="settings_camera_no_devices">Tidak ada kamera terbaca.</string>
-+    <string name="settings_camera_no_image">Tidak ada gambar dipilih</string>
++    <string name="settings_camera_color_desc">Warna yang dipakai saat sumber kamera adalah Satu warna.</string>
++    <string name="settings_camera_image">Gambar kamera</string>
++    <string name="settings_camera_image_desc">Gambar yang dipakai saat sumber kamera adalah Gambar diam.</string>
++    <string name="settings_camera_no_devices">Tidak ada kamera yang ditemukan.</string>
++    <string name="settings_camera_no_image">Belum ada gambar yang dipilih</string>
 +    <string name="settings_camera_image_resolve_failed">Gagal menyelesaikan jalur gambar kamera yang dipilih.</string>
 +    <!-- Settings — System tab -->
 +    <string name="settings_system_console_settings">Pengaturan Konsol</string>
 +    <string name="settings_system_system_modes">Mode sistem</string>
 +    <string name="settings_system_region_language">Wilayah dan bahasa</string>
 +    <string name="settings_system_system_settings_section">Pengaturan Sistem</string>
-+    <string name="settings_system_enter_button">Penugasan Tombol Enter</string>
++    <string name="settings_system_enter_button">Tombol konfirmasi</string>
 +    <string name="settings_system_enter_button_desc">Pilih tombol mana yang berfungsi sebagai tombol Enter/Konfirmasi. Beberapa aplikasi mengabaikan pengaturan ini.</string>
 +    <string name="settings_system_enter_circle">Bulat</string>
 +    <string name="settings_system_enter_cross">Silang</string>
@@ -7335,7 +7354,7 @@ index 0000000..39bf291
 +    <string name="settings_emulator_ui_language_desc">Pilih bahasa antarmuka yang digunakan oleh frontend Android.\nGunakan sistem awal untuk mengikuti bahasa sistem operasi.</string>
 +    <string name="settings_emulator_storage_folder">Folder memori sistem emulasi</string>
 +    <string name="settings_emulator_storage_folder_desc">Ubah lokasi folder penyimpanan sistem yang diemulasi.\nJika Kamu memindahkannya ke folder lain, pindahkan data Anda yang ada ke sana secara manual.</string>
-+    <string name="settings_emulator_share_log">Bagikan vita3k.log</string>
++    <string name="settings_emulator_share_log">Bagikan Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Buka lembar berbagi Android untuk file log Gaming Sanctuary PS Vita saat ini agar dapat dikirim ke Discord atau aplikasi lain.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">Gagal mengakses folder penyimpanan yang dipilih.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Gagal mengubah penyimpanan folder emulasi.</string>
@@ -7433,6 +7452,38 @@ index 0000000..39bf291
 +    <string name="settings_ime_english_gb">Inggris (GB)</string>
 +    <string name="settings_ime_turkish">Turki</string>
 +    <!-- Trophy viewer -->
++    <string name="apps_list_menu_trophies">Koleksi trofi</string>
++    <string name="app_menu_create_shortcut">Buat pintasan di layar utama</string>
++    <string name="shortcut_create_requested">Permintaan pintasan dikirim.</string>
++    <string name="shortcut_create_unsupported">Pintasan di layar utama tidak bisa dibuat.</string>
++    <string name="trophy_back_short">Kembali</string>
++    <string name="trophy_progress_percent_format">%1$d%%</string>
++    <string name="trophy_unlocked_count_format">%1$d dari %2$d terbuka</string>
++    <string name="trophy_error_title">Trofi gagal dimuat</string>
++    <string name="trophy_empty_title">Belum ada koleksi trofi</string>
++    <string name="trophy_empty_body">Pasang game yang punya trofi, lalu buka satu kali supaya muncul di sini.</string>
++    <string name="trophy_not_found_title">Data trofi tidak ada</string>
++    <string name="trophy_not_found_body">Koleksi trofi ini gagal dimuat.</string>
++    <string name="trophy_detail_not_found_body">Rincian trofi ini gagal dimuat.</string>
++    <string name="trophy_hidden_title">Trofi tersembunyi</string>
++    <string name="trophy_hidden_detail">Teruskan bermain untuk membukanya.</string>
++    <string name="trophy_filter_all">Semua</string>
++    <string name="trophy_filter_earned">Terbuka</string>
++    <string name="trophy_filter_locked">Terkunci</string>
++    <string name="trophy_filter_show_hidden">Tampilkan yang tersembunyi</string>
++    <string name="trophy_filter_empty_title">Tidak ada trofi yang cocok</string>
++    <string name="trophy_filter_empty_body">Ubah saringan untuk melihat trofi lain.</string>
++    <string name="trophy_status_earned">Terbuka</string>
++    <string name="trophy_status_locked">Terkunci</string>
++    <string name="trophy_grade_platinum">Platinum</string>
++    <string name="trophy_grade_gold">Emas</string>
++    <string name="trophy_grade_silver">Perak</string>
++    <string name="trophy_grade_bronze">Perunggu</string>
++    <string name="trophy_grade_unknown">Tidak diketahui</string>
++    <string name="trophy_detail_grade_label">Tingkat</string>
++    <string name="trophy_detail_earned_label">Didapat</string>
++    <string name="trophy_detail_description_label">Rincian</string>
++    <string name="trophy_not_yet_earned">Belum didapat</string>
 +</resources>
 diff --git a/android/app/src/main/res/values-it/strings.xml b/android/app/src/main/res/values-it/strings.xml
 new file mode 100644
@@ -7751,7 +7802,7 @@ index 0000000..884465e
 +</resources>
 diff --git a/android/app/src/main/res/values-ja/strings.xml b/android/app/src/main/res/values-ja/strings.xml
 new file mode 100644
-index 0000000..0a2fe41
+index 0000000..4241b01
 --- /dev/null
 +++ b/android/app/src/main/res/values-ja/strings.xml
 @@ -0,0 +1,677 @@
@@ -8309,7 +8360,7 @@ index 0000000..0a2fe41
 +    <string name="settings_emulator_ui_language">インターフェース言語</string>
 +    <string name="settings_emulator_storage_folder">エミュレートされたシステムのストレージフォルダー</string>
 +    <string name="settings_emulator_storage_folder_desc">エミュレートされたシステムのストレージフォルダーの場所を変更します。\n別のフォルダーに移動する場合は、既存のデータを手動で移動してください。</string>
-+    <string name="settings_emulator_share_log">vita3k.logを共有</string>
++    <string name="settings_emulator_share_log">Gaming Sanctuary PS Vita.logを共有</string>
 +    <string name="settings_emulator_share_log_desc">Discordや他のアプリに送信できるよう、現在のGaming Sanctuary PS VitaログファイルをAndroidの共有シートで開きます。</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">選択したストレージフォルダーのパスを取得できませんでした。</string>
 +    <string name="settings_emulator_storage_folder_change_failed">エミュレーターのストレージフォルダーの切り替えに失敗しました。</string>
@@ -8434,7 +8485,7 @@ index 0000000..0a2fe41
 +</resources>
 diff --git a/android/app/src/main/res/values-ko/strings.xml b/android/app/src/main/res/values-ko/strings.xml
 new file mode 100644
-index 0000000..af22594
+index 0000000..16281bc
 --- /dev/null
 +++ b/android/app/src/main/res/values-ko/strings.xml
 @@ -0,0 +1,254 @@
@@ -8621,7 +8672,7 @@ index 0000000..af22594
 +    <string name="settings_emulator_storage_capture">저장공간과 캡쳐</string>
 +    <string name="settings_emulator_texture_cache">텍스쳐 캐시 활성화</string>
 +    <string name="settings_emulator_ui_language">인터페이스 언어</string>
-+    <string name="settings_emulator_share_log">vita3k.log 공유</string>
++    <string name="settings_emulator_share_log">Gaming Sanctuary PS Vita.log 공유</string>
 +    <string name="settings_emulator_pixel_perfect">전체 화면 HD 픽셀 퍼펙트</string>
 +    <string name="settings_emulator_log_level">로그 수준</string>
 +    <!-- Settings option values -->
@@ -8694,7 +8745,7 @@ index 0000000..af22594
 +</resources>
 diff --git a/android/app/src/main/res/values-nl/strings.xml b/android/app/src/main/res/values-nl/strings.xml
 new file mode 100644
-index 0000000..8e4ad42
+index 0000000..8b3c44a
 --- /dev/null
 +++ b/android/app/src/main/res/values-nl/strings.xml
 @@ -0,0 +1,712 @@
@@ -9283,7 +9334,7 @@ index 0000000..8e4ad42
 +    <string name="settings_emulator_ui_language_desc">Selecteer de taal van de interface die door de Android-frontend wordt gebruikt.\nKies ‘Systeemstandaard’ om de taal van het besturingssysteem te volgen.</string>
 +    <string name="settings_emulator_storage_folder">Opslagmap van het geëmuleerde systeem</string>
 +    <string name="settings_emulator_storage_folder_desc">Wijzig de locatie van de map waarin de opslag van het geëmuleerde systeem is opgeslagen.\nAls u de map naar een andere locatie verplaatst, moet u uw bestaande gegevens handmatig daarheen verplaatsen.</string>
-+    <string name="settings_emulator_share_log">Deel vita3k.log</string>
++    <string name="settings_emulator_share_log">Deel Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Open het deelvenster van Android voor het huidige Gaming Sanctuary PS Vita-logbestand, zodat je het naar Discord of een andere app kunt sturen.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">De geselecteerde opslagmap kon niet worden gevonden.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Het is niet gelukt om de opslagmap van de emulator te wijzigen.</string>
@@ -9457,7 +9508,7 @@ index 0000000..d432f8e
 +</resources>
 diff --git a/android/app/src/main/res/values-pl/strings.xml b/android/app/src/main/res/values-pl/strings.xml
 new file mode 100644
-index 0000000..816d495
+index 0000000..ca39895
 --- /dev/null
 +++ b/android/app/src/main/res/values-pl/strings.xml
 @@ -0,0 +1,720 @@
@@ -10054,7 +10105,7 @@ index 0000000..816d495
 +    <string name="settings_emulator_ui_language_desc">Wybierz język interfejsu używany przez aplikację na Androida.\nWybierz „Domyślne systemowe”, aby dopasować język do ustawień systemu operacyjnego.</string>
 +    <string name="settings_emulator_storage_folder">Emulowany folder pamięci systemowej</string>
 +    <string name="settings_emulator_storage_folder_desc">Zmień lokalizację folderu pamięci emulowanego systemu.\nJeśli zmienisz folder, przenieś tam ręcznie swoje istniejące dane.</string>
-+    <string name="settings_emulator_share_log">Udostępnij vita3k.log</string>
++    <string name="settings_emulator_share_log">Udostępnij Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Otwórz systemowe okno udostępniania Androida dla bieżącego pliku dziennika (log) Gaming Sanctuary PS Vita, aby wysłać go na Discorda lub do innej aplikacji.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">Nie udało się odnaleźć wybranego folderu pamięci.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Nie udało się zmienić folderu pamięci emulatora.</string>
@@ -10183,7 +10234,7 @@ index 0000000..816d495
 +</resources>
 diff --git a/android/app/src/main/res/values-pt-rBR/strings.xml b/android/app/src/main/res/values-pt-rBR/strings.xml
 new file mode 100644
-index 0000000..99f4a1a
+index 0000000..a968bb0
 --- /dev/null
 +++ b/android/app/src/main/res/values-pt-rBR/strings.xml
 @@ -0,0 +1,712 @@
@@ -10772,7 +10823,7 @@ index 0000000..99f4a1a
 +    <string name="settings_emulator_ui_language_desc">Selecionar o idioma da interface usado pelo frontend do Android.\nUsar padrão do sistema para seguir o idioma do sistema operacional.</string>
 +    <string name="settings_emulator_storage_folder">Pasta de armazenamento do sistema emulado</string>
 +    <string name="settings_emulator_storage_folder_desc">Alterar a localização da pasta de armazenamento do sistema emulado.\nSe você mover para uma pasta diferente, mova seus dados existentes para lá manualmente.</string>
-+    <string name="settings_emulator_share_log">Compartilhar vita3k.log</string>
++    <string name="settings_emulator_share_log">Compartilhar Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Abrir a tela de compartilhamento do Android para o arquivo de registro atual do Gaming Sanctuary PS Vita, para que ele possa ser enviado ao Discord ou a outro aplicativo.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">Falha ao resolver a pasta de armazenamento selecionada.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Falha ao alterar a pasta de armazenamento do emulador.</string>
@@ -11251,7 +11302,7 @@ index 0000000..32b0e15
 +</resources>
 diff --git a/android/app/src/main/res/values-ro/strings.xml b/android/app/src/main/res/values-ro/strings.xml
 new file mode 100644
-index 0000000..a0fdaeb
+index 0000000..4958b00
 --- /dev/null
 +++ b/android/app/src/main/res/values-ro/strings.xml
 @@ -0,0 +1,716 @@
@@ -11844,7 +11895,7 @@ index 0000000..a0fdaeb
 +    <string name="settings_emulator_ui_language_desc">Selectați limba interfeței Android.\nFolosiți opțiunea implicită a sistemului pentru a prelua limba sistemului de operare.</string>
 +    <string name="settings_emulator_storage_folder">Dosar de stocare a sistemului emulat</string>
 +    <string name="settings_emulator_storage_folder_desc">Schimbă locația dosarului de stocare a sistemului emulat. \nDacă vă mutați într-un dosar diferit, mutați datele existente acolo manual.</string>
-+    <string name="settings_emulator_share_log">Partajează vita3k.log</string>
++    <string name="settings_emulator_share_log">Partajează Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Deschideți foaia de acțiuni Android pentru fișierul jurnal Gaming Sanctuary PS Vita curent astfel încât acesta să poată fi trimis la Discord sau o altă aplicație.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">A eșuat rezolvarea dosarului de stocare selectat.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">A eșuat schimbarea dosarului de stocare a emulatorului.</string>
@@ -11973,7 +12024,7 @@ index 0000000..a0fdaeb
 +</resources>
 diff --git a/android/app/src/main/res/values-ru/strings.xml b/android/app/src/main/res/values-ru/strings.xml
 new file mode 100644
-index 0000000..5ebb024
+index 0000000..d9a5985
 --- /dev/null
 +++ b/android/app/src/main/res/values-ru/strings.xml
 @@ -0,0 +1,721 @@
@@ -12142,7 +12193,7 @@ index 0000000..5ebb024
 +    <string name="updates_official_available_title">Доступна официальная сборка</string>
 +    <string name="updates_latest_build">Последняя сборка</string>
 +    <string name="updates_open_download_page">Открыть страницу загрузки</string>
-+    <string name="updates_summary_available">Более новая сборка Vita3k доступна.\n\nТекущая версия: %1$s\nПоследняя версия: %2$s</string>
++    <string name="updates_summary_available">Более новая сборка Gaming Sanctuary PS Vita доступна.\n\nТекущая версия: %1$s\nПоследняя версия: %2$s</string>
 +    <string name="updates_summary_available_with_date">Доступна новая сборка Gaming Sanctuary PS Vita.\n\nТекущая версия: %1$s\nПоследняя версия: %2$s\nОпубликовано: %3$s</string>
 +    <string name="updates_summary_custom_build">В настоящее время вы используете неофициальную или PR сборку.\n\nПри обновлении вы переключитесь на последнюю официальную сборку и больше не будете на этой пользовательской или PR сборке.\n\nПоследняя официальная сборка: %1$s</string>
 +    <string name="updates_summary_custom_build_with_date">В настоящее время вы используете неофициальную или PR сборку.\n\nПри обновлении вы переключитесь на последнюю официальную сборку и больше не будете на этой пользовательской или PR сборке.\n\nПоследняя официальная сборка: %1$s\nОпубликовано: %2$s</string>
@@ -12571,7 +12622,7 @@ index 0000000..5ebb024
 +    <string name="settings_emulator_ui_language_desc">Выберите язык интерфейса, используемый фронтендом Android.\nИспользуйте системное значение по умолчанию, чтобы перейти к языку операционной системы.</string>
 +    <string name="settings_emulator_storage_folder">Эмулированная папка хранилища</string>
 +    <string name="settings_emulator_storage_folder_desc">Изменить расположение папки внутренней памяти эмулированной системы.\nПри смене папки имеющиеся данные необходимо перенести вручную.</string>
-+    <string name="settings_emulator_share_log">Поделиться vita3k.log</string>
++    <string name="settings_emulator_share_log">Поделиться Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Открыть общий лист Android для текущего лог-файла Gaming Sanctuary PS Vita, чтобы отправить его в Discord или другое приложение.</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">Не удалось определить папку хранилища.</string>
 +    <string name="settings_emulator_storage_folder_change_failed">Не удалось изменить папку хранилища эмулятора.</string>
@@ -13574,7 +13625,7 @@ index 0000000..69050d2
 +</resources>
 diff --git a/android/app/src/main/res/values-zh-rCN/strings.xml b/android/app/src/main/res/values-zh-rCN/strings.xml
 new file mode 100644
-index 0000000..498300c
+index 0000000..7ebf569
 --- /dev/null
 +++ b/android/app/src/main/res/values-zh-rCN/strings.xml
 @@ -0,0 +1,709 @@
@@ -14160,7 +14211,7 @@ index 0000000..498300c
 +    <string name="settings_emulator_ui_language_desc">选择Android前端使用的界面语言。\n若选择“系统默认”，界面语言将与操作系统语言保持一致。</string>
 +    <string name="settings_emulator_storage_folder">模拟的系统存储文件夹</string>
 +    <string name="settings_emulator_storage_folder_desc">更改模拟的系统存储文件夹的位置。\n若要更换为其他文件夹，请手动将现有的数据移动到更新位置。</string>
-+    <string name="settings_emulator_share_log">分享vita3k.log文件</string>
++    <string name="settings_emulator_share_log">分享Gaming Sanctuary PS Vita.log文件</string>
 +    <string name="settings_emulator_share_log_desc">打开Android分享面板，以便将当前Gaming Sanctuary PS Vita的日志文件发送至Discord或其他应用程序。</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">无法解析所选择的存储文件夹。</string>
 +    <string name="settings_emulator_storage_folder_change_failed">无法切换模拟器存储文件夹。</string>
@@ -14289,7 +14340,7 @@ index 0000000..498300c
 +</resources>
 diff --git a/android/app/src/main/res/values-zh-rTW/strings.xml b/android/app/src/main/res/values-zh-rTW/strings.xml
 new file mode 100644
-index 0000000..006afb9
+index 0000000..6fa33c3
 --- /dev/null
 +++ b/android/app/src/main/res/values-zh-rTW/strings.xml
 @@ -0,0 +1,708 @@
@@ -14874,7 +14925,7 @@ index 0000000..006afb9
 +    <string name="settings_emulator_ui_language_desc">選取 Android 前端使用的介面語言。\n使用「系統預設值」會遵循作業系統的語言設定。</string>
 +    <string name="settings_emulator_storage_folder">模擬系統儲存空間資料夾</string>
 +    <string name="settings_emulator_storage_folder_desc">變更模擬系統儲存空間資料夾的位置。\n如果你移動至不同的資料夾，請手動將現有的資料移動至該處。</string>
-+    <string name="settings_emulator_share_log">分享 vita3k.log</string>
++    <string name="settings_emulator_share_log">分享 Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">開啟目前 Gaming Sanctuary PS Vita 日誌記錄檔的 Android 分享功能表，以便傳送至 Discord 或其他應用程式。</string>
 +    <string name="settings_emulator_storage_folder_resolve_failed">無法解析所選儲存空間的資料夾路徑。</string>
 +    <string name="settings_emulator_storage_folder_change_failed">無法切換模擬器儲存空間資料夾。</string>
@@ -15010,7 +15061,7 @@ index 0000000..404bfb6
 +<?xml version="1.0" encoding="utf-8"?>
 +<resources><color name="ic_gs_latar">#7C8FD6</color></resources>
 diff --git a/android/app/src/main/res/values/strings.xml b/android/app/src/main/res/values/strings.xml
-index 4e61375..5094ec5 100644
+index 4e61375..5d0eb31 100644
 --- a/android/app/src/main/res/values/strings.xml
 +++ b/android/app/src/main/res/values/strings.xml
 @@ -1,6 +1,6 @@
@@ -15089,11 +15140,13 @@ index 4e61375..5094ec5 100644
      <string name="settings_gpu_custom_driver_remove_success">Removed custom driver %1$s.</string>
      <string name="settings_gpu_custom_driver_remove_failed">Failed to remove custom driver %1$s.</string>
      <string name="settings_confirm_remove_custom_driver_title">Remove Custom Driver?</string>
-@@ -615,7 +615,7 @@
+@@ -614,8 +614,8 @@
+     <string name="settings_emulator_ui_language_desc">Select the interface language used by the Android frontend.\nUse System Default to follow the operating system language.</string>
      <string name="settings_emulator_storage_folder">Emulated System Storage Folder</string>
      <string name="settings_emulator_storage_folder_desc">Change the location of the emulated system storage folder.\nIf you move to a different folder, move your existing data there manually.</string>
-     <string name="settings_emulator_share_log">Share vita3k.log</string>
+-    <string name="settings_emulator_share_log">Share vita3k.log</string>
 -    <string name="settings_emulator_share_log_desc">Open Android’s share sheet for the current Vita3K log file so it can be sent to Discord or another app.</string>
++    <string name="settings_emulator_share_log">Share Gaming Sanctuary PS Vita.log</string>
 +    <string name="settings_emulator_share_log_desc">Open Android’s share sheet for the current Gaming Sanctuary PS Vita log file so it can be sent to Discord or another app.</string>
      <string name="settings_emulator_storage_folder_resolve_failed">Failed to resolve the selected storage folder.</string>
      <string name="settings_emulator_storage_folder_change_failed">Failed to switch the emulator storage folder.</string>

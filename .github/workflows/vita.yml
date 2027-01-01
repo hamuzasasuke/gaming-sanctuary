@@ -1,7 +1,12 @@
 name: vita
-concurrency:
-  group: vita
-  cancel-in-progress: true
+'on':
+  push:
+    branches:
+    - vita
+    paths:
+    - vita/perubahan.patch
+    - vita/commit.txt
+    - .github/workflows/vita.yml
 permissions:
   contents: read
 jobs:
@@ -101,9 +106,9 @@ jobs:
         key: vitad-${{ matrix.abi }}-${{ github.run_id }}
         restore-keys: vitad-${{ matrix.abi }}-
     - if: matrix.abi == 'linux'
-      run: sudo apt-get update -q; cd s; sed -i '/libboost-program/d;/gstreamer/d' .ci/setup-linux.sh; bash .ci/setup-linux.sh
+      run: sudo apt-get update -q; cd s; sed -i '/libboost-program/d;/gstreamer/d' .ci/setup-linux.sh; bash .ci/setup-linux.sh; sudo apt-get install -yq clang-20 lld-20 libstdc++-14-dev; sudo ln -sf /usr/bin/clang-20 /usr/local/bin/clang; sudo ln -sf /usr/bin/clang++-20 /usr/local/bin/clang++; sudo ln -sf /usr/bin/ld.lld-20 /usr/local/bin/ld.lld
     - if: matrix.abi == 'mac'
-      run: cd s; bash .ci/setup-macos.sh
+      run: mkdir -p $HOME/b; printf '#!/bin/sh\nexec "$@"\n' > $HOME/b/ccache; chmod +x $HOME/b/ccache; echo $HOME/b >> $GITHUB_PATH; which ninja cmake || brew install ninja
     - if: matrix.abi == 'win'
       shell: pwsh
       run: cd s; .\.ci\setup-windows-msvc.ps1 -VcpkgTriplet x64-windows-static-md
@@ -136,7 +141,3 @@ jobs:
         name: desktop-${{ matrix.abi }}
         path: hasil.tgz
         compression-level: 0
-'on':
-  push:
-    branches:
-    - vita
