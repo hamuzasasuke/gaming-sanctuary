@@ -52,7 +52,7 @@ jobs:
 
         export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache
 
-        cd android; ./gradlew --no-daemon --stacktrace :app:assembleRelease -Pgsabi=${{ matrix.abi }} -x lintVitalRelease > ../g.txt 2>&1 || { grep -nE "error:|FAILED|What went wrong|e: " -A6 ../g.txt | head -120; exit 1; }
+        cd android; ./gradlew --no-daemon --stacktrace :app:assembleRelease -Pgsabi=${{ matrix.abi }} > ../g.txt 2>&1 || { grep -nE "error:|FAILED|What went wrong|e: " -A6 ../g.txt | head -120; exit 1; }
 
         cp app/build/outputs/apk/release/app-release.apk ../../vita-${{ matrix.abi }}.apk; ccache -s
 
@@ -101,7 +101,7 @@ jobs:
         key: vitad-${{ matrix.abi }}-${{ github.run_id }}
         restore-keys: vitad-${{ matrix.abi }}-
     - if: matrix.abi == 'linux'
-      run: sudo apt-get update -q; cd s; sed -i '/libboost-program/d' .ci/setup-linux.sh; bash .ci/setup-linux.sh
+      run: sudo apt-get update -q; cd s; sed -i '/libboost-program/d;/gstreamer/d' .ci/setup-linux.sh; bash .ci/setup-linux.sh
     - if: matrix.abi == 'mac'
       run: cd s; bash .ci/setup-macos.sh
     - if: matrix.abi == 'win'
