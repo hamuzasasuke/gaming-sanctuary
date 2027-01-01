@@ -428,7 +428,15 @@ html:not([lang=id]) [data-ar] b{hyphens:auto;-webkit-hyphens:auto}
 /* 4.9 trailer di halaman game */
 .trl{display:grid;place-items:center;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;position:relative}.trl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.trl span{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--onacc)}.trl svg{width:34px;height:34px;fill:currentColor}.trl:active span{transform:scale(.94)}
 #trx{margin-bottom:26px}#trx:empty,#trx[hidden]{display:none}.trk{margin:8px 0 0;color:var(--mut);font-size:14px}
-#trv{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:14px;overflow:hidden;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:15px;line-height:1.4}#trv p{margin:0;padding:0 20px}#trv .btn,#tvk .btn{flex:none;width:auto}#trv iframe{border:0;width:100%;height:100%;flex:1;display:block}.trl[hidden]{display:none}
+#trv{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:14px;overflow:hidden;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:15px;line-height:1.4}#trv p{margin:0;padding:0 20px}
+#trv>div:not(#trm){display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:0 12px}
+#trv{position:relative}
+#trm{position:absolute;inset:0;background:#000 center/cover;display:grid;place-items:center;pointer-events:none}
+#trm:before{content:'';position:absolute;inset:0;background:#0009}
+#trm i{position:relative;width:44px;height:44px;border-radius:50%;border:4px solid #fff4;border-top-color:#fff;animation:trm .9s linear infinite}
+@keyframes trm{to{transform:rotate(1turn)}}#trv .btn,#tvk .btn{flex:none;width:auto}
+#trv .btn{padding:0 18px;color:#fff;border-color:#fff6}
+#trv .btn.p{color:var(--onacc)}#trv iframe{border:0;width:100%;height:100%;flex:1;display:block}.trl[hidden]{display:none}
 .vid.dua{grid-template-columns:repeat(2,minmax(0,1fr))}
 .trl{min-height:200px}
 .plb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.plb .lic{margin:2px 0 14px;color:var(--mut);font-size:13px;line-height:1.45}

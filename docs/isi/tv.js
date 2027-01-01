@@ -31,10 +31,12 @@ function isi(i){siap(function(){var e=$('trx'),t,b;if(!e||+e.dataset.n!==i||!(t=
   if((b=$('sheet').querySelector('.vid [data-yt="0"]'))){b.parentNode.classList.add('dua');b.remove()}})}
 var bingkai=function(){var e=$('trv');return e?e.querySelector('iframe'):null};
 function rinci(){var e=$('trx'),i=+e.dataset.n,t=punya(i);if(!t||rn)return;rn={v:t.v,i:i};var d=document.createElement('div');d.id='trv';e.querySelector('.trl').hidden=true;e.insertBefore(d,e.querySelector('.trl'));main()}
-function main(){clearTimeout(jaga);$('trv').innerHTML='';jaga=setTimeout(function(){rgagal(GL,1)},25000);H.trailer(true)}
+function tunggu(d){clearTimeout(jaga);jaga=setTimeout(function(){rgagal(GL,1)},d)}
+function muatSelesai(){var e=$('trm');if(e)e.remove()}
+function main(){$('trv').innerHTML='<div id="trm" style="background-image:url(https://i.ytimg.com/vi/'+rn.v+'/hqdefault.jpg)" role="status" aria-label="Memuat"><i></i></div>';tunggu(20000);H.trailer(true)}
 // jembatan sudah dilepas dari bingkai baru; sekarang aman memuat YouTube
 window.onTrailer=function(){if(!rn||bingkai())return;var f=document.createElement('iframe');f.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='Trailer';f.src=(H.tvAsal?H.tvAsal():'https://id.hamza.databasegame/')+rn.v;$('trv').appendChild(f)};
-function rgagal(t,u){if(!rn)return;clearTimeout(jaga);$('trv').innerHTML='<p>'+t+'</p>'+(u?'<button class="btn p" data-tv="rulang">Coba lagi</button>':'<button class="btn p" data-yt="0" data-yn="'+rn.i+'">Cari di YouTube</button>');H.trailer(false)}
+function rgagal(t,u){if(!rn)return;clearTimeout(jaga);$('trv').innerHTML='<p>'+t+'</p><div>'+(u?'<button class="btn p" data-tv="rulang">Coba lagi</button>':'')+'<button class="btn'+(u?'':' p')+'" data-yt="0" data-yn="'+rn.i+'">Cari di YouTube</button></div>';H.trailer(false)}
 // dipanggil saat lembar ditutup atau berganti isi, dan saat video selesai
 function lepas(){if(!rn)return;rn=null;clearTimeout(jaga);var e=$('trv');if(e)e.remove();if(e=$('sheet').querySelector('.trl'))e.hidden=false;H.trailer(false)}
 window.jedaTrailer=function(){var f=bingkai();if(f)f.contentWindow.postMessage({gs:'jeda'},'*')};
@@ -42,7 +44,9 @@ document.addEventListener('visibilitychange',function(){if(document.hidden)windo
 // cadangan: bila bingkai ditolak YouTube di HP ini, putar layar penuh dengan pemutar TV Trailer
 function layar(){var v=rn.v;lepas();cad=true;if(!buka)H.tvNyala(true);H.tvMuat(v);H.tvPenuh(true)}
 window.addEventListener('message',function(ev){var f=bingkai();if(!rn||!f||ev.source!==f.contentWindow||!ev.data)return;var q=String(ev.data.gs).split(':');
-  if(q[0]==='siap'||q[0]==='st'){clearTimeout(jaga);if(q[1]==='0')lepas()}
+  // siap belum berarti berjalan: video yang macet dulu meninggalkan kotak hitam tanpa akhir. iPhone boleh menunggu ketukan pengguna
+  if(q[0]==='siap'){if(!H.tvAsal||H.win||H.mac)tunggu(15000);else{clearTimeout(jaga);muatSelesai()}setTimeout(muatSelesai,6000)}
+  else if(q[0]==='st'){if(q[1]!=='3')muatSelesai();if(q[1]==='3')tunggu(25000);else clearTimeout(jaga);if(q[1]==='0')lepas()}
   else if(q[0]==='er'){if(q[1]==='152'||q[1]==='153')layar();else rgagal('Video ini tidak bisa diputar di aplikasi.',0)}
   else if(q[0]==='luring')rgagal(GL,1)});
 window.onTv=function(e){var q=String(e).split(':');

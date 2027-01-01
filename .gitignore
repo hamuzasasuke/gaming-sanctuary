@@ -4,6 +4,7 @@ keluar/
 isi_dmg/
 desktop/app/web/
 desktop/app/awal.dbgame
+desktop/app/sinopsis.gsyn
 *.jks
 *.p12
 *.pem

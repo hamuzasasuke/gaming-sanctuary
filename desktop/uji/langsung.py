@@ -6,6 +6,9 @@ def png(f,w,h,b):
 def uji(nama,inti,ko,game,op):
     D=tempfile.mkdtemp(); D2=D+'/s'; shutil.copytree(f'{M}/sistem/{ko}',D2) if os.path.isdir(f'{M}/sistem/{ko}') else os.makedirs(D2); lg=open(D+'/l','w+b')
     if ko=='ps2': os.makedirs(D2+'/pcsx2/bios',exist_ok=True); shutil.copy(f'{C}/ps2/contoh.rom',D2+'/pcsx2/bios/contoh.bin'); game=''
+    elif ko=='ps3':
+        r=D2+'/rpcs3/dev_flash'; os.makedirs(r+'/sys/external'); os.makedirs(r+'/vsh/etc'); open(r+'/vsh/etc/version.txt','w').write('release:04.9300:\n'); [open(r+'/sys/external/'+n+'.sprx','w').close() for n in ('liblv2','libsysmodule')]
+        game=D+'/cube.elf'; subprocess.check_call(['curl','-fsSLo',game,'https://raw.githubusercontent.com/RPCS3/rpcs3/master/bin/test/gs_gcm_cube.elf'])
     else: game=f'{C}/{game}'
     p=subprocess.Popen([M+('/gs-mesin.exe' if os.name=='nt' else '/gs-mesin'),f'{M}/inti/{inti}_libretro{EKS}',D2,D2,'k'*16],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=lg,cwd=D2)
     H=[nama]
