@@ -74,7 +74,7 @@ index 4f2ff83..e8294f0 100644
  
      @Override
 diff --git a/android/app/src/main/java/org/vita3k/emulator/Emulator.java b/android/app/src/main/java/org/vita3k/emulator/Emulator.java
-index 32a2888..02a3b57 100644
+index 32a2888..0e74852 100644
 --- a/android/app/src/main/java/org/vita3k/emulator/Emulator.java
 +++ b/android/app/src/main/java/org/vita3k/emulator/Emulator.java
 @@ -215,6 +215,8 @@ public class Emulator extends SDLActivity
@@ -94,24 +94,37 @@ index 32a2888..02a3b57 100644
          refreshNativeDisplayRotation();
      }
  
-@@ -285,6 +288,32 @@ public class Emulator extends SDLActivity
+@@ -285,12 +288,44 @@ public class Emulator extends SDLActivity
          super.onSaveInstanceState(outState);
      }
  
+-    @Override
+-    public void onBackPressed() {
+-        if (sessionViewModel != null && sessionViewModel.handleBackPressed(this))
 +    /** Mulai Android 16 tombol dan gestur Kembali tidak lagi datang sebagai tombol; tanpa ini game langsung tertutup. */
 +    private void registerBackGesture() {
 +        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 +            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
 +                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT,
-+                    () -> {
-+                        if (nativeKeyboardRequested)
-+                            dismissImeFromKeyboard(mTextEdit);
-+                        else if (sessionViewModel != null)
-+                            sessionViewModel.handleBackPressed(this);
-+                    });
++                    this::handleBack);
 +        }
 +    }
 +
++    private long lastBackUptimeMs;
++
++    /** Satu tekanan Kembali bisa datang dua kali (tombol dan gestur); yang kedua diabaikan supaya menu tidak langsung tertutup. */
++    private void handleBack() {
++        final long now = SystemClock.uptimeMillis();
++        if (now - lastBackUptimeMs < 300L)
+             return;
++        lastBackUptimeMs = now;
++        if (nativeKeyboardRequested)
++            dismissImeFromKeyboard(mTextEdit);
++        else if (sessionViewModel != null)
++            sessionViewModel.handleBackPressed(this);
++    }
+ 
+-        super.onBackPressed();
 +    /**
 +     * SDL meminta layar mendatar. Di tablet dan layar dalam foldable, posisi tegak juga nyaman (gambar di atas, tombol
 +     * di bawah), jadi di sana pengguna bebas memutar.
@@ -124,9 +137,33 @@ index 32a2888..02a3b57 100644
 +                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE);
 +    }
 +
++    @Override
++    public void onBackPressed() {
++        handleBack();
+     }
+ 
      @Override
-     public void onBackPressed() {
-         if (sessionViewModel != null && sessionViewModel.handleBackPressed(this))
+@@ -305,17 +340,14 @@ public class Emulator extends SDLActivity
+     public boolean dispatchKeyEvent(KeyEvent event) {
+         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && nativeKeyboardRequested) {
+             if (event.getAction() == KeyEvent.ACTION_UP && event.getRepeatCount() == 0) {
+-                dismissImeFromKeyboard(mTextEdit);
++                handleBack();
+             }
+             return true;
+         }
+ 
+         if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+-            if (event.getAction() == KeyEvent.ACTION_UP
+-                    && event.getRepeatCount() == 0
+-                    && sessionViewModel != null
+-                    && sessionViewModel.handleBackPressed(this)) {
+-                return true;
++            if (event.getAction() == KeyEvent.ACTION_UP && event.getRepeatCount() == 0) {
++                handleBack();
+             }
+             return true;
+         }
 diff --git a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java b/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
 index 51679da..6be8acc 100644
 --- a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
