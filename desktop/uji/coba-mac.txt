@@ -1,4 +1,4 @@
-# 68c mesin-saja
+# 68d
 ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x
 ps2-pgs pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=paraLLEl-GS
 ps2-sw pcsx2 ps2 - pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Software_(SW)
