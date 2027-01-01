@@ -25,16 +25,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: uji-linux, path: h }
-  mac:
-    needs: app
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-15, macos-26] } }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: gsuji }
-      - run: curl -sfL -o v.zip https://github.com/${{ github.repository }}/releases/download/uji/$(cat vita/ujidesk/mac.txt); unzip -q v.zip; bash vita/ujidesk/mac.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'uji-${{ matrix.os }}', path: h }

@@ -1,0 +1,23 @@
+GAMING SANCTUARY PS VITA 1.0
+Emulator PS Vita. Mesinnya Vita3K (GPL-2.0), dirakit dan disempurnakan untuk Gaming Sanctuary.
+Game, firmware, dan kunci tidak disediakan. Pakai milik Anda sendiri.
+
+MEMASANG
+Android : buka file APK. Android 9 ke atas, ponsel 64-bit dengan Vulkan.
+Mac     : seri M, macOS 13.3 ke atas. Ekstrak, pindahkan aplikasinya ke folder Aplikasi, lalu buka.
+          Kalau ditolak: Pengaturan Sistem > Privasi & Keamanan > Buka Saja.
+Windows : 64-bit. Ekstrak ke folder biasa, misalnya C:\Games, lalu buka Gaming Sanctuary PS Vita.exe.
+
+SATU KALI DI AWAL
+Pasang tiga file firmware (.PUP): paket awal, firmware utama, dan paket huruf. Aplikasi menampilkan tautannya ke situs resmi PlayStation.
+
+MEMASANG GAME
+Android : tombol Pasang game, lalu pilih .zip, .vpk, atau .pkg.
+Mac/Win : menu File, lalu pilih Install .zip, .vpk atau Install .pkg.
+File .pkg juga membutuhkan lisensi milik Anda (work.bin atau zRIF).
+
+KALAU ADA MASALAH
+- Gambar rusak: turunkan resolusi ke 1x.
+- Masih rusak: matikan "Matikan sinkronisasi permukaan" (Disable Surface Sync).
+- Lambat: turunkan resolusi ke 1x dan pakai filter Bilinear.
+- Belum semua game PS Vita berjalan. Daftarnya ada di vita3k.org/compatibility
