@@ -19367,9 +19367,18 @@ zthia&#GURR{j$j8-&?weI<={+XKgw6rb>=w?7jnIm#rDwW6juD`nCC>6=pgJ$V&Ey
 O9_+#fsTt#bjQtO*0&Bql
 
 diff --git a/vita3k/config/include/config/config.h b/vita3k/config/include/config/config.h
-index 9dcc5e4..ae1d16a 100644
+index 9dcc5e4..eef53df 100644
 --- a/vita3k/config/include/config/config.h
 +++ b/vita3k/config/include/config/config.h
+@@ -181,7 +181,7 @@ using PhysicalKeyCode = input::PhysicalKeyCode;
+     code(int, "log-level", 0 /*SPDLOG_LEVEL_TRACE*/, log_level)                                         \
+     code(bool, "cpu-opt", true, cpu_opt)                                                                \
+     code(std::string, "pref-path", std::string{}, vita_fs_path)                                         \
+-    code(bool, "discord-rich-presence", true, discord_rich_presence)                                    \
++    code(bool, "discord-rich-presence", false, discord_rich_presence)                                    \
+     code(bool, "wait-for-debugger", false, wait_for_debugger)                                           \
+     code(bool, "color-surface-debug", false, color_surface_debug)                                       \
+     code(bool, "performance-overlay", false, performance_overlay)                                       \
 @@ -198,8 +198,8 @@ using PhysicalKeyCode = input::PhysicalKeyCode;
      code(std::string, "user-lang", std::string{}, user_lang)                                            \
      code(bool, "show-welcome", true, show_welcome)                                                      \
