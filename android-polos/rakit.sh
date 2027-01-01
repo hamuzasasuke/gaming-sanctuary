@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 V=${1:-$(sed -n 1p versi.txt)}; K=${2:-$(sed -n 2p versi.txt)}; N="Android-Polos-$V-Mac-Apple-Silicon"
 W=$(mktemp -d); A="$W/Android Polos.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources" keluar
-swiftc -O -target "${ARSITEK:-arm64}-apple-macos12.0" -o "$A/Contents/MacOS/AndroidPolos" main.swift
+for a in arm64 x86_64; do swiftc -O -target $a-apple-macos12.0 -o "$W/$a" main.swift; done  # x86_64 hanya untuk pengujian dan pesan di Mac Intel
+lipo -create "$W/arm64" "$W/x86_64" -output "$A/Contents/MacOS/AndroidPolos"
 sed "s/@VERSI@/$V/; s/@KODE@/$K/" Info.plist > "$A/Contents/Info.plist"; plutil -lint "$A/Contents/Info.plist"
 cp ikon.icns perangkat.ini "$A/Contents/Resources/"
 codesign -f -s - "$A"; codesign --verify --deep --strict "$A"

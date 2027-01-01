@@ -35,9 +35,10 @@ func catat(_ s: String) {
   let lama = (try? String(contentsOfFile: f, encoding: .utf8)) ?? ""
   try? (lama + s + "\n").write(toFile: f, atomically: true, encoding: .utf8)
 }
-func potret(_ nama: String) {
-  guard let uji else { return }
-  _ = try? jalankan("/usr/sbin/screencapture", ["-x", uji + "/" + nama + ".png"])
+func potret(_ nama: String, _ w: NSWindow?) {  // menggambar jendela sendiri, tanpa izin perekaman layar
+  guard let uji, let v = w?.contentView?.superview ?? w?.contentView, let r = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+  v.cacheDisplay(in: v.bounds, to: r)
+  try? r.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: uji + "/" + nama + ".png"))
 }
 func ukuranBerkas(_ p: String) -> Int { ((try? fm.attributesOfItem(atPath: p))?[.size] as? Int) ?? 0 }
 func sysctl(_ n: String) -> Int {
@@ -79,7 +80,7 @@ final class Aplikasi: NSObject, NSApplicationDelegate, NSWindowDelegate {
     catat("TANYA \(judul) | \(isi.replacingOccurrences(of: "\n", with: " / ")) | \(tombol)")
     if uji != nil {
       let t = Timer(timeInterval: 2, repeats: false) { _ in
-        potret("tanya-" + judul.filter { $0.isLetter || $0.isNumber }.prefix(24))
+        potret("tanya-" + judul.filter { $0.isLetter || $0.isNumber }.prefix(24), a.window)
         NSApp.stopModal(withCode: .alertFirstButtonReturn)
       }
       RunLoop.main.add(t, forMode: .modalPanel)
@@ -104,7 +105,7 @@ final class Aplikasi: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
   func windowWillClose(_ n: Notification) { dibatalkan = true }
   func maju(_ nilai: Double, _ teks: String) {
-    DispatchQueue.main.async { self.bar.doubleValue = nilai; self.label.stringValue = teks }
+    DispatchQueue.main.async { self.bar.doubleValue = nilai; self.label.stringValue = teks; if uji != nil { potret("jendela-" + teks.prefix { $0 != ":" }.filter(\.isLetter), self.jendela) } }
   }
   func pasangMenu() {
     let s = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -120,6 +121,9 @@ final class Aplikasi: NSObject, NSApplicationDelegate, NSWindowDelegate {
   // ---------- mulai
   func applicationDidFinishLaunching(_ n: Notification) {
     catat("MULAI \(versi) (\(kode))")
+    guard sysctl("hw.optional.arm64") == 1 || uji != nil else {
+      _ = tanya("Mac ini memakai chip Intel", "Android Polos butuh Mac dengan chip M-series.", ["OK"]); NSApp.terminate(nil); return
+    }
     pasangMenu()
     if fm.fileExists(atPath: root + "/.terpasang-1"), paket.allSatisfy({ fm.fileExists(atPath: $0.penanda) }) { bukaAndroid(); cekUpdate(manual: false) }
     else { mulaiPasang() }

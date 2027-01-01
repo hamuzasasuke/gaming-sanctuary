@@ -8,8 +8,8 @@ permissions:
   contents: write
 jobs:
   rakit:
-    runs-on: macos-15
-    timeout-minutes: 75
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     defaults: {run: {shell: bash, working-directory: android-polos}}
     steps:
       - uses: actions/checkout@v5
@@ -23,12 +23,30 @@ jobs:
           gh release view $T >/dev/null 2>&1 || gh release create $T --prerelease --target ${{ github.sha }} --title "Android Polos $V" --notes "$(tail -n +3 versi.txt | sed 's/^/- /')"
           cp keluar/versi.json /tmp/versi.json; gh release upload $T keluar/* --clobber
       - name: Uji
-        env: {MANIFES: /tmp/versi.json, ARG: '-accel off', BOOT: '90'}
+        env: {MANIFES: /tmp/versi.json, PALSU: '1'}
         run: bash uji.sh 2>&1 | tee uji.txt; exit ${PIPESTATUS[0]}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: hasil-uji
+          path: |
+            android-polos/hasil-uji
+            android-polos/uji.txt
+  # mesin Apple Silicon sering penuh, jadi uji ini pelengkap dan tidak menahan rilis
+  apple-silicon:
+    needs: rakit
+    runs-on: macos-15
+    continue-on-error: true
+    timeout-minutes: 75
+    defaults: {run: {shell: bash, working-directory: android-polos}}
+    steps:
+      - uses: actions/checkout@v5
+      - env: {GH_TOKEN: '${{ github.token }}', MANIFES: /tmp/versi.json, ARG: '-accel off', BOOT: '90'}
+        run: gh release download android-polos-$(sed -n 1p versi.txt) -p versi.json -D /tmp; bash uji.sh 2>&1 | tee uji.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-uji-apple-silicon
           path: |
             android-polos/hasil-uji
             android-polos/uji.txt

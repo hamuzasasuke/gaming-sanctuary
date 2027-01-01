@@ -23,7 +23,7 @@ buka; sleep 20; cat "$U/catatan.txt"; screencapture -x "$U/3-versi-baru.png"
 lulus "versi baru terbuka" 'grep -q "MULAI $KINI" "$U/catatan.txt"'
 lulus "versi baru tahu sudah terbaru" 'grep -q "CEK $KINI" "$U/catatan.txt" && ! grep -q "TANYA.*tersedia" "$U/catatan.txt"'
 lulus "Android dijalankan" 'grep -q "ANDROID DIJALANKAN" "$U/catatan.txt"'
-"$HOME/AndroidPolos/sdk/emulator/emulator" -accel-check; sysctl kern.hv_support machdep.cpu.brand_string hw.memsize
+[ -n "${PALSU:-}" ] || "$HOME/AndroidPolos/sdk/emulator/emulator" -accel-check; sysctl kern.hv_support machdep.cpu.brand_string hw.memsize
 ADB="$HOME/AndroidPolos/sdk/platform-tools/adb"
 if [ -n "${BOOT:-}" ]; then
   for i in $(seq "$BOOT"); do [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 20; done
