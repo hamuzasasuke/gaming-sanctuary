@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "")
+project(gsuji C)
+include("${VITASDK}/share/vita.cmake" REQUIRED)
+add_executable(gsuji main.c)
+target_link_libraries(gsuji vita2d SceDisplay_stub SceGxm_stub SceCtrl_stub SceTouch_stub SceSysmodule_stub SceCommonDialog_stub SceAppMgr_stub SceKernelDmacMgr_stub SceLibKernel_stub SceSharedFb_stub m)
+vita_create_self(eboot.bin gsuji)
+vita_create_vpk(gsuji.vpk GSUJI0001 eboot.bin VERSION 01.00 NAME "GS Uji")
