@@ -1,4 +1,4 @@
-# 72a
+# 73a
 ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x
 psp-vk ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544
 psp-vk-noab ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT ppsspp_internal_resolution=960x544 env:MVK_CONFIG_USE_METAL_ARGUMENT_BUFFERS=0
