@@ -8,7 +8,7 @@ permissions:
   contents: write
 jobs:
   coba:
-    strategy: {fail-fast: false, matrix: {os: [macos-latest, macos-26, macos-15-intel]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-latest, macos-15-intel]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     defaults: {run: {shell: bash, working-directory: desktop}}
@@ -22,7 +22,8 @@ jobs:
           codesign --verify --deep --strict "$HOME/Applications/Gaming Sanctuary.app" && echo TANDA-TANGAN-OK
           P="$HOME/Applications/Gaming Sanctuary.app/Contents"; sw_vers > keluar/sistem.txt; system_profiler SPDisplaysDataType SPHardwareDataType | grep -E "Chipset|Metal|Model|Memory|Chip" >> keluar/sistem.txt
           node uji/penuh.mjs "$P/MacOS/Gaming Sanctuary" mac || true
-          BARIS=40 python3 uji/langsung.py "$P/Resources/mesin" "$PWD/contoh" uji/coba-mac.txt 2>&1 | tee keluar/langsung.txt || true
+          node uji/uji.mjs "$P/MacOS/Gaming Sanctuary" mac || true
+          BARIS=60 python3 uji/langsung.py "$P/Resources/mesin" "$PWD/contoh" uji/coba-mac.txt 2>&1 | tee keluar/langsung.txt || true
       - if: always()
         env: {GH_TOKEN: '${{ github.token }}'}
         run: for f in keluar/*; do [ -f "$f" ] && mv "$f" "keluar/${{ matrix.os }}-$(basename "$f")"; done; gh release upload uji keluar/* --clobber

@@ -13,7 +13,9 @@ def uji(nama,inti,ko,game,op):
     p=subprocess.Popen([M+('/gs-mesin.exe' if os.name=='nt' else '/gs-mesin'),f'{M}/inti/{inti}_libretro{EKS}',D2,D2,'k'*16],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=lg,cwd=D2)
     H=[nama]
     try:
-        port=int(p.stdout.readline().split()[-1]); s=socket.create_connection(('127.0.0.1',port)); s.settimeout(90); s.setsockopt(6,1,1)
+        b=b'?'
+        while b and not b.startswith(b'PORT '): b=p.stdout.readline()
+        port=int(b.split()[1]); s=socket.create_connection(('127.0.0.1',port)); s.settimeout(90); s.setsockopt(6,1,1)
         s.sendall(f'GET /{"k"*16} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nOrigin: file://\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(b"a"*16).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n'.encode()); f=s.makefile('rb',1<<20)
         while f.readline().strip(): pass
         def baca():

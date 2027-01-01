@@ -1,4 +1,7 @@
-# 68a
-ps3-vk rpcs3 ps3 ps3/cube.elf gs_vulkan=1 rpcs3_renderer=vulkan
+# 68b
+ps3-vk rpcs3 ps3 ps3/cube.elf rpcs3_renderer=vulkan rpcs3_resolution_scale=100
 ps3-gl rpcs3 ps3 ps3/cube.elf rpcs3_renderer=opengl
 psp-vk ppsspp psp psp/contoh.elf gs_vulkan=1 ppsspp_backend=vulkan ppsspp_cpu_core=JIT
+psp-gl ppsspp psp psp/contoh.elf ppsspp_backend=auto ppsspp_cpu_core=JIT
+ps2-gl pcsx2 ps2 - pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=OpenGL
+n64-gl mupen64plus_next n64 n64/contoh.z64 mupen64plus-rdp-plugin=gliden64 mupen64plus-rsp-plugin=hle mupen64plus-cpucore=dynamic_recompiler mupen64plus-43screensize=640x480 mupen64plus-EnableFBEmulation=True
