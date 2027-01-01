@@ -426,11 +426,7 @@ html:not([lang=id]) [data-ar] b{hyphens:auto;-webkit-hyphens:auto}
 #tvi{max-width:640px;margin:0 auto;padding:16px 20px 0}#tvi h2{margin:0;padding:0;font-size:21px;line-height:1.25;overflow-wrap:anywhere}#tvi>p{margin:4px 0 16px;color:var(--mut);font-size:15px}#tvi .two{margin-bottom:10px}
 .tvn{max-width:640px;margin:18px auto 0;padding:0 20px;color:var(--mut);font-size:14px;line-height:1.4}
 /* 4.9 trailer di halaman game */
-.trl{display:grid;place-items:center;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:14px;overflow:hidden;background:#000;position:relative}.trl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.trl span{position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--onacc)}.trl svg{width:34px;height:34px;fill:currentColor}.trl:active span{transform:scale(.94)}
-#trx{margin-bottom:26px}#trx:empty,#trx[hidden]{display:none}.trk{margin:8px 0 0;color:var(--mut);font-size:14px}
-#trv{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:14px;overflow:hidden;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:15px;line-height:1.4}#trv p{margin:0;padding:0 20px}#trv .btn,#tvk .btn{flex:none;width:auto}#trv iframe{border:0;width:100%;height:100%;flex:1;display:block}.trl[hidden]{display:none}
-.vid.dua{grid-template-columns:repeat(2,minmax(0,1fr))}
-.trl{min-height:200px}
+#tvk .btn{flex:none;width:auto}
 .plb{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.plb .lic{margin:2px 0 14px;color:var(--mut);font-size:13px;line-height:1.45}
 /* Upcoming Release */
 .akg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;margin-bottom:8px}.akg .tp{width:auto}.akh{display:flex;gap:16px;align-items:center;margin-bottom:12px}.akh .cv{width:112px;flex:none;border-radius:9px}.akh b{font-size:19px}.akh p{margin:4px 0 0;color:var(--mut)}
