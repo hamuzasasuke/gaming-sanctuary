@@ -1,3 +1,3 @@
-# 68h mesin-saja
+# 68i mesin-saja
 ps3-vk rpcs3 ps3 ps3/cube.elf gs_vulkan=1 rpcs3_renderer=vulkan rpcs3_resolution_scale=100
 ps2-vk pcsx2 ps2 - gs_vulkan=1 pcsx2_bios=contoh.bin pcsx2_fastboot=enabled pcsx2_renderer=Vulkan pcsx2_upscale_multiplier=2x

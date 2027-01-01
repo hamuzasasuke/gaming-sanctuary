@@ -27,6 +27,7 @@ def uji(nama,inti,ko,game,op):
         if r[0]:
             J=b'J'+bytes([1,1,0])+b'\0'*22; W=[]; t=time.time(); u=None
             for i in range(420):
+                if ko=='ps3': time.sleep(.07)
                 d=q(J); w,h,ns=struct.unpack('<III',d[4:16])
                 if w: u=(w,h,d[44+ns*4:])
                 if i%60==59 and u: W.append(len(set(struct.unpack(f'<{u[0]*u[1]}I',u[2]))))
