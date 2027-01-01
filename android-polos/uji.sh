@@ -8,6 +8,9 @@ cp "${MANIFES:?}" "$U/versi.json"
 hdiutil attach -quiet -nobrowse -mountpoint /tmp/dmg /tmp/lama.dmg; ls -la /tmp/dmg; ditto "/tmp/dmg/Android Polos.app" "/Applications/Android Polos.app"; hdiutil detach -quiet /tmp/dmg
 P="/Applications/Android Polos.app"; ver(){ plutil -extract CFBundleShortVersionString raw "$P/Contents/Info.plist"; }
 buka(){ open -a "$P" --env ANDROIDPOLOS_UJI="$U" --env ANDROIDPOLOS_MANIFES="file://$U/versi.json" --env ANDROIDPOLOS_ARG="${ARG:-}"; }
+if [ -n "${PALSU:-}" ]; then  # mesin Intel: emulator arm64 diganti skrip diam, sisanya tetap asli
+  E="$HOME/AndroidPolos/sdk/emulator"; mkdir -p "$E"; printf '#!/bin/bash\nexec sleep 3000\n' > "$E/emulator"; chmod +x "$E/emulator"; touch "$HOME/AndroidPolos/.emulator-darwin_aarch64-16970787.zip.ok"
+fi
 buka; sleep 15; screencapture -x "$U/1-memasang.png"
 for i in $(seq 180); do grep -q 'DIPERBARUI KE\|Update gagal\|belum selesai' "$U/catatan.txt" 2>/dev/null && break; sleep 5; done; sleep 8
 screencapture -x "$U/2-diperbarui.png"; cat "$U/catatan.txt"

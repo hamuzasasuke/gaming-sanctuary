@@ -1,0 +1,25 @@
+name: Android Polos (uji tampilan dan update di Mac Intel)
+on:
+  push:
+    branches: [android-polos]
+    paths: ['.github/workflows/android-polos-intel.yml']
+permissions:
+  contents: read
+jobs:
+  uji:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    defaults: {run: {shell: bash, working-directory: android-polos}}
+    env: {ARSITEK: x86_64}
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash rakit.sh; cp keluar/versi.json /tmp/versi.json; cp keluar/*.zip /tmp/
+      - env: {MANIFES: /tmp/versi.json, PALSU: '1'}
+        run: bash uji.sh 2>&1 | tee uji.txt; exit ${PIPESTATUS[0]}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-uji-intel
+          path: |
+            android-polos/hasil-uji
+            android-polos/uji.txt
