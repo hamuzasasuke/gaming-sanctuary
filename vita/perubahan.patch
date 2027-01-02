@@ -19656,11 +19656,31 @@ index 9bae7d5..3f24b77 100644
      if (cfg.overwrite_config || !fs::exists(check_path(cfg.config_path))) {
          if (serialize_config(cfg, cfg.config_path) != Success)
              return InitConfigFailed;
+diff --git a/vita3k/gui-qt/include/gui-qt/main_window.h b/vita3k/gui-qt/include/gui-qt/main_window.h
+index 91192bd..fd9d2e8 100644
+--- a/vita3k/gui-qt/include/gui-qt/main_window.h
++++ b/vita3k/gui-qt/include/gui-qt/main_window.h
+@@ -218,6 +218,7 @@ private:
+     int m_theme_background_next_index = -1;
+     qreal m_theme_background_fade_progress = 0.0;
+     bool m_is_app_closing = false;
++    bool m_quit_after_game = false;
+     bool m_fullscreen = false;
+     bool m_app_selected = false;
+     bool m_admin_privileged = false;
 diff --git a/vita3k/gui-qt/src/main_window.cpp b/vita3k/gui-qt/src/main_window.cpp
-index 7ff515b..d92d8ea 100644
+index 7ff515b..217bded 100644
 --- a/vita3k/gui-qt/src/main_window.cpp
 +++ b/vita3k/gui-qt/src/main_window.cpp
-@@ -594,7 +594,9 @@ void MainWindow::initialize() {
+@@ -589,12 +589,16 @@ void MainWindow::initialize() {
+     init_first_run_stylesheet();
+     apply_stylesheet();
+ 
+-    if (emuenv.cfg.show_welcome) {
++    // Dibuka langsung ke sebuah game (dari Gaming Sanctuary): tanpa jendela sambutan, dan aplikasi ikut tutup saat gamenya ditutup
++    m_quit_after_game = emuenv.cfg.run_app_path.has_value();
++    if (emuenv.cfg.show_welcome && !m_quit_after_game) {
+         WelcomeDialog welcome(emuenv, false, nullptr);
          welcome.exec();
      }
  
@@ -19671,7 +19691,7 @@ index 7ff515b..d92d8ea 100644
          const auto startup_mode = static_cast<UpdateStartupMode>(emuenv.cfg.check_for_updates_mode);
          if (startup_mode != UPDATE_STARTUP_OFF) {
              QTimer::singleShot(0, this, [this, startup_mode]() {
-@@ -898,7 +900,7 @@ void MainWindow::init_current_user() {
+@@ -898,7 +902,7 @@ void MainWindow::init_current_user() {
      const auto &users = emuenv.app.user_list.users;
  
      if (users.empty()) {
@@ -19680,6 +19700,21 @@ index 7ff515b..d92d8ea 100644
          app::activate_user(emuenv, id);
          emuenv.cfg.user_id = id;
          config::serialize_config(emuenv.cfg, emuenv.cfg.config_path);
+@@ -1164,6 +1168,14 @@ void MainWindow::on_game_closed() {
+         raise();
+         activateWindow();
+     }
++
++    if (m_quit_after_game && !m_is_app_closing) {
++        // ditunda: kalau gamenya hanya dimulai ulang, jendela game sudah ada lagi saat ini diperiksa
++        QTimer::singleShot(1500, this, [this]() {
++            if (!m_game_window && !m_is_app_closing)
++                close();
++        });
++    }
+ }
+ 
+ void MainWindow::restart_running_app() {
 diff --git a/vita3k/gui-qt/src/user_management_dialog.cpp b/vita3k/gui-qt/src/user_management_dialog.cpp
 index ca32942..cafe6d8 100644
 --- a/vita3k/gui-qt/src/user_management_dialog.cpp
