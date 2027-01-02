@@ -15,3 +15,4 @@ MoltenVK (Vulkan di Mac): Apache-2.0. https://github.com/KhronosGroup/MoltenVK
 Berkas mesin diambil tanpa perubahan dari https://buildbot.libretro.com. Nomor versinya tercatat di dalam mesin, dan sidiknya di inti/sidik.json.
 Tidak ada game atau BIOS yang disertakan. Kejar Bintang adalah game contoh buatan sendiri.
 zstd (dipakai mesin PS3 Mac): BSD-3-Clause. https://github.com/facebook/zstd
+Penggerak gambar KosmicKrisp (Mesa): MIT. https://gitlab.freedesktop.org/mesa/mesa. Pemuat Vulkan dan SPIRV-Tools: Apache-2.0. https://github.com/KhronosGroup. libexpat: MIT. zlib: lisensi zlib. libc++: Apache-2.0 dengan pengecualian LLVM. Semuanya diambil tanpa perubahan dari https://conda-forge.org

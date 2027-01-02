@@ -1,6 +1,6 @@
 # menyusun folder mesin: susun-mesin.py <win32|darwin|linux> <x64|arm64> <tujuan> [folder inti yang sudah ada]
 import sys,os,shutil,zipfile,urllib.request,io,json,hashlib
-PS3M=('https://github.com/hamuzasasuke/gaming-sanctuary/releases/download/mesin-ps3-1/rpcs3_libretro.dylib.zip','1cfc7621f9940d31a0ae627ad9000e1d7b37f1c9f94f19e293383b267e526e69')
+PS3M=('https://github.com/hamuzasasuke/gaming-sanctuary/releases/download/mesin-ps3-3/rpcs3_libretro.dylib.zip','13a25c7266f218f1e979679c424ea9fa4186bee08b44105a0738aa350a9fd8bd')
 P,A,O=sys.argv[1:4]; ADA=sys.argv[4] if len(sys.argv)>4 else None; H=os.path.dirname(os.path.abspath(__file__)); D={'win32':('windows/x86_64','dll'),'linux':('linux/x86_64','so'),'darwin':('apple/osx/'+('arm64' if A=='arm64' else 'x86_64'),'dylib')}[P]
 shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'/inti'); x='.exe' if P=='win32' else ''; shutil.copy(f'{H}/mesin/hasil/gs-mesin-{P}-{A}{x}',O+'/gs-mesin'+x); os.chmod(O+'/gs-mesin'+x,0o755); cat={}
 for c in ('melondsds','ppsspp','mupen64plus_next','flycast','dolphin','azahar','pcsx2','rpcs3'):
@@ -19,5 +19,6 @@ if P=='darwin' and not ADA:
     # RPCS3 di Mac memakai MoltenVK (Apache-2.0) dari rilis resmi Khronos
     import tarfile
     b=urllib.request.urlopen('https://github.com/KhronosGroup/MoltenVK/releases/latest/download/MoltenVK-macos.tar',timeout=300).read(); t=tarfile.open(fileobj=io.BytesIO(b)); m=[x for x in t.getmembers() if x.isfile() and '/dynamic/' in x.name and 'macos' in x.name.split('/dynamic/')[1] and x.name.split('/')[-1] in ('MoltenVK','libMoltenVK.dylib')]; print([x.name for x in m]); os.makedirs(O+'/Frameworks/MoltenVK.framework'); open(O+'/Frameworks/MoltenVK.framework/MoltenVK','wb').write(t.extractfile(max(m,key=lambda x:x.size)).read()); os.chmod(O+'/Frameworks/MoltenVK.framework/MoltenVK',0o755)
+if (P,A)==('darwin','arm64') and not ADA: import subprocess; subprocess.check_call([sys.executable,H+'/penggerak-kk.py',O])
 for s in ('psp','gc','ps2'): zipfile.ZipFile(f'{H}/sistem/{s}.zip').extractall(f'{O}/sistem/{s}')
 os.makedirs(O+'/sistem/ps2/pcsx2/bios',exist_ok=True); shutil.copy(H+'/contoh/ps2/contoh.rom',O+'/sistem/ps2/pcsx2/bios/contoh.bin'); shutil.copy(H+'/LISENSI-MESIN.txt',O+'/LISENSI.txt'); json.dump(cat,open(O+'/inti/sidik.json','w'),indent=1); print('mesin',P,A,sum(os.path.getsize(os.path.join(a,f)) for a,_,q in os.walk(O) for f in q)>>20,'MB')
