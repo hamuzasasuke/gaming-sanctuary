@@ -9,7 +9,7 @@ Flycast (Dreamcast): GPL-2.0. https://github.com/flyinghead/flycast
 Dolphin (GameCube, Wii): GPL-2.0 atau yang lebih baru. https://github.com/libretro/dolphin
 Azahar (Nintendo 3DS): GPL-2.0 atau yang lebih baru. https://github.com/azahar-emu/azahar
 paraLLEl PS2, turunan PCSX2 (PlayStation 2): GPL-3.0. https://github.com/libretro/ps2
-RPCS3 (PlayStation 3): GPL-2.0. https://github.com/RPCS3/rpcs3, versi libretro: https://github.com/WizzardSK/rpcs3-libretro
+RPCS3 (PlayStation 3): GPL-2.0. https://github.com/RPCS3/rpcs3, versi libretro: https://github.com/WizzardSK/rpcs3-libretro. Untuk Mac Apple Silicon dirakit dengan tambalan: https://github.com/hamuzasasuke/gaming-sanctuary/tree/ps3
 MoltenVK (Vulkan di Mac): Apache-2.0. https://github.com/KhronosGroup/MoltenVK
 
 Berkas mesin diambil tanpa perubahan dari https://buildbot.libretro.com. Nomor versinya tercatat di dalam mesin, dan sidiknya di inti/sidik.json.
