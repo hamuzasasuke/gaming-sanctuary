@@ -20,6 +20,8 @@ jobs:
           curl -fsSL https://micro.mamba.pm/api/micromamba/osx-64/latest | tar xj bin/micromamba; export MAMBA_ROOT_PREFIX=$PWD/m
           ./bin/micromamba create -qy -p $PWD/host -c conda-forge --platform osx-64 clang=22.1 clangxx=22.1 llvm-tools=22.1 cmake ninja ccache
           ./bin/micromamba create -qy -p $PWD/arm -c conda-forge --platform osx-arm64 llvmdev=22.1 zlib zstd-static libxml2-devel || ./bin/micromamba create -qy -p $PWD/arm -c conda-forge --platform osx-arm64 llvmdev=22.1 zlib zstd libxml2
+          # iconv, zlib, dan xml2 memakai milik macOS, bukan milik conda
+          rm -f arm/include/iconv.h arm/include/libcharset.h arm/include/localcharset.h arm/lib/libiconv* arm/lib/libcharset*
           host/bin/clang --version; ls arm/lib | grep -E "libLLVMCore|libz|libzstd|libxml2|libLLVM\." ; file arm/lib/libLLVMCore.a | head -2
           curl -fsSL https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-macos.tar | tar x; ls MoltenVK/MoltenVK
       - name: Sumber
@@ -48,6 +50,7 @@ jobs:
           set -eo pipefail; mkdir -p hasil; C=hasil/rpcs3_libretro.dylib; cp "$(find src/build -name rpcs3_libretro.dylib | head -1)" $C; strip -x $C; otool -L $C
           MVK=$(otool -L $C | awk '/libMoltenVK/ {print $1}'); [ -z "$MVK" ] || install_name_tool -change "$MVK" @rpath/MoltenVK.framework/MoltenVK $C
           for r in $(otool -l $C | awk '$1 == "cmd" && $2 == "LC_RPATH" {getline; getline; print $2}'); do case "$r" in @*) ;; *) install_name_tool -delete_rpath "$r" $C ;; esac; done
+          for d in $(otool -L $C | tail -n +2 | awk '{print $1}' | grep -vE '^/usr/lib/|^/System/|MoltenVK|rpcs3_libretro'); do n=$(basename $d); case $n in libz.*) install_name_tool -change $d /usr/lib/libz.1.dylib $C;; libxml2.*) install_name_tool -change $d /usr/lib/libxml2.2.dylib $C;; libc++*) install_name_tool -change $d /usr/lib/$n $C;; *) echo "PERLU $d"; cp -L alat/arm/lib/$n hasil/; chmod u+w hasil/$n; install_name_tool -id @loader_path/$n hasil/$n; install_name_tool -change $d @loader_path/$n $C; codesign -f -s - hasil/$n;; esac; done
           codesign -f -s - $C; lipo -info $C; otool -L $C; ls -la hasil; cp src/rpcs3/libretro/rpcs3_libretro.info hasil/; nm -m $C | grep -c icache || true
       - uses: actions/upload-artifact@v4
         if: always()
@@ -55,3 +58,21 @@ jobs:
       - uses: actions/cache/save@v4
         if: always()
         with: {path: ccache, key: 'ps3-${{ github.run_id }}'}
+  uji:
+    needs: mac
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: {ref: coba, path: g}
+      - uses: actions/download-artifact@v4
+        with: {name: ps3-mac-arm64, path: inti}
+      - run: |
+          curl -fsSL -o a.zip https://github.com/hamuzasasuke/gaming-sanctuary/releases/download/v6.9.3/Gaming-Sanctuary-6.9.3-Mac-Apple-Silicon.zip; ditto -xk a.zip app; M="$PWD/app/Gaming Sanctuary.app/Contents/Resources/mesin"; mkdir -p keluar
+          printf '# lama\nps3-lama rpcs3 ps3 ps3/cube.elf gs_vulkan=1 rpcs3_renderer=vulkan rpcs3_resolution_scale=100\n' > lama.txt; sed 's/lama/baru/g' lama.txt > baru.txt; cd g/desktop
+          BARIS=70 python3 uji/langsung.py "$M" "$PWD/contoh" ../../lama.txt 2>&1 | tee ../../keluar/lama.txt || true
+          cp ../../inti/*.dylib "$M/inti/"; BARIS=70 python3 uji/langsung.py "$M" "$PWD/contoh" ../../baru.txt 2>&1 | tee ../../keluar/baru.txt || true; ls keluar 2>/dev/null; cp keluar/* ../../keluar/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'uji-${{ matrix.os }}', path: keluar}
