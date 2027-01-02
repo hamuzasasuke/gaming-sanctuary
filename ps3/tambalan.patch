@@ -157,3 +157,67 @@ index c78bbf3..945de38 100644
  		if (g_cfg.core.spu_debug)
  		{
  			out.flush();
+diff --git a/rpcs3/Emu/RSX/Common/texture_cache.h b/rpcs3/Emu/RSX/Common/texture_cache.h
+index a455920..4989b86 100644
+--- a/rpcs3/Emu/RSX/Common/texture_cache.h
++++ b/rpcs3/Emu/RSX/Common/texture_cache.h
+@@ -2915,7 +2915,7 @@ namespace rsx
+ 
+ 					// Sanity checks
+ 					const bool gcm_format_is_depth = helpers::is_gcm_depth_format(attr.gcm_format);
+-					const bool bound_surface_is_depth = surface_cache.m_bound_depth_stencil.first == attr.address;
++					const bool bound_surface_is_depth = result.second->is_depth_surface(); // The copied surface decides, not whatever is bound at its address now (RPCS3 issue 19405)
+ 					if (!gcm_format_is_depth && bound_surface_is_depth)
+ 					{
+ 						// While the copy routines can perform a typeless cast, prefer to not cross the aspect barrier if possible
+diff --git a/rpcs3/Emu/RSX/Common/texture_cache_helpers.h b/rpcs3/Emu/RSX/Common/texture_cache_helpers.h
+index b97a7a7..bdce16c 100644
+--- a/rpcs3/Emu/RSX/Common/texture_cache_helpers.h
++++ b/rpcs3/Emu/RSX/Common/texture_cache_helpers.h
+@@ -77,7 +77,7 @@ namespace rsx
+ 	{
+ 		static inline bool force_strict_fbo_sampling(u8 samples)
+ 		{
+-			if (g_cfg.video.strict_rendering_mode)
++			if (g_cfg.video.strict_rendering_mode || g_cfg.video.force_strict_fbo)
+ 			{
+ 				// Strict mode. All access is strict.
+ 				return true;
+diff --git a/rpcs3/Emu/RSX/VK/VKDraw.cpp b/rpcs3/Emu/RSX/VK/VKDraw.cpp
+index 2c736de..176f930 100644
+--- a/rpcs3/Emu/RSX/VK/VKDraw.cpp
++++ b/rpcs3/Emu/RSX/VK/VKDraw.cpp
+@@ -705,6 +705,21 @@ bool VKGSRender::bind_texture_env()
+ 			{
+ 				// Stencil mirror required
+ 				auto root_image = static_cast<vk::viewable_image*>(view->image());
++				if (!(root_image->aspect() & VK_IMAGE_ASPECT_STENCIL_BIT)) [[unlikely]]
++				{
++					// The bound image is a copy without stencil. Asking for a stencil view would kill the RSX thread (RPCS3 issue 19405)
++					static bool s_logged = false;
++					if (!std::exchange(s_logged, true))
++					{
++						rsx_log.warning("No stencil aspect for redirected texture %d, format=%d", i, static_cast<u32>(root_image->format()));
++					}
++
++					m_program->bind_uniform({ *vk::null_image_view(*m_current_command_buffer, VK_IMAGE_VIEW_TYPE_2D), vk::null_sampler() },
++						vk::glsl::binding_set_index_fragment,
++						m_fs_binding_table->ftex_stencil_location[i]);
++					continue;
++				}
++
+ 				auto stencil_view = root_image->get_view(rsx::default_remap_vector, VK_IMAGE_ASPECT_STENCIL_BIT);
+ 
+ 				if (!m_stencil_mirror_sampler)
+diff --git a/rpcs3/Emu/system_config.h b/rpcs3/Emu/system_config.h
+index d46b23b..48cd0f3 100644
+--- a/rpcs3/Emu/system_config.h
++++ b/rpcs3/Emu/system_config.h
+@@ -161,6 +161,7 @@ struct cfg_root : cfg::node
+ 		cfg::_bool multithreaded_rsx{ this, "Multithreaded RSX", false };
+ 		cfg::_bool relaxed_zcull_sync{ this, "Relaxed ZCULL Sync", false };
+ 		cfg::_bool force_hw_MSAA_resolve{ this, "Force Hardware MSAA Resolve", false, true };
++		cfg::_bool force_strict_fbo{ this, "Force Strict FBO Sampling", false }; // Gaming Sanctuary: MoltenVK has no feedback loops (RPCS3 issue 19434)
+ 		cfg::_bool stereo_enabled{ this, "3D Display Enabled", false };
+ 		cfg::_enum<stereo_render_mode_options> stereo_render_mode{ this, "3D Display Mode", stereo_render_mode_options::disabled, true };
+ 		cfg::_enum<openxr_render_mode> openxr_rendering{ this, "OpenXR Render Mode", openxr_render_mode::disabled, true };
