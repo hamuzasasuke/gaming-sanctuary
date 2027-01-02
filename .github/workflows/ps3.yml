@@ -2,6 +2,7 @@ name: Mesin PS3 Mac
 on:
   push:
     branches: [ps3]
+    paths-ignore: ['.github/**', 'ps3/terbit.txt']
 permissions:
   contents: read
 concurrency: {group: ps3, cancel-in-progress: true}

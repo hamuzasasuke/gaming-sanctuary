@@ -1,0 +1,17 @@
+name: Terbitkan mesin PS3
+# ps3/terbit.txt: <nomor run ps3.yml> <nomor rilis>
+on:
+  push:
+    branches: [ps3]
+    paths: ['ps3/terbit.txt']
+permissions: {contents: write, actions: read}
+jobs:
+  terbit:
+    runs-on: ubuntu-latest
+    env: {GH_TOKEN: '${{ github.token }}'}
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          set -eo pipefail; read N V < ps3/terbit.txt; gh run download $N -n ps3-mac-arm64 -D h; (cd h; zip -qr9 ../rpcs3_libretro.dylib.zip *.dylib); zip -qr sumber-tambalan.zip ps3 .github/workflows/ps3.yml; sha256sum *.zip
+          gh release view mesin-ps3-$V >/dev/null 2>&1 || gh release create mesin-ps3-$V --prerelease --title "Mesin PS3 Mac $V" --notes "RPCS3 (GPL-2.0) versi libretro untuk Mac Apple Silicon, dengan tambalan di cabang ps3. Dipakai saat merakit Gaming Sanctuary." --target ps3
+          gh release upload mesin-ps3-$V rpcs3_libretro.dylib.zip sumber-tambalan.zip --clobber
