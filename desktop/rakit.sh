@@ -9,7 +9,6 @@ if [ $J = mac ]; then
   for a in $A "$@"; do case $a in mac) continue;; esac; [ -d "hasil/Gaming Sanctuary-darwin-$a" ] && continue
     node rakit.mjs darwin $a; python3 dmg.py $a; rm -rf "$HOME/Applications/Gaming Sanctuary.app"; ditto "hasil/Gaming Sanctuary-darwin-$a/Gaming Sanctuary.app" "$HOME/Applications/Gaming Sanctuary.app"
     [ $a = x64 ] && { /usr/bin/pgrep -q oahd || softwareupdate --install-rosetta --agree-to-license || true; }
-    python uji/setelan.py "$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin"
     node uji/uji.mjs "$HOME/Applications/Gaming Sanctuary.app/Contents/MacOS/Gaming Sanctuary" mac-$a || G=1
   done; [ $G = 0 ]
 else
@@ -18,6 +17,6 @@ else
   python -m ziglang cc -O1 -w -target x86_64-windows-gnu uji/luar.c -o uji/hasil-luar.exe || true
   # komputer GitHub tidak punya kartu grafis: pakai Mesa, hanya untuk uji
   gh release download -R pal1000/mesa-dist-win -p "*-release-msvc.7z" -D mesa --clobber && 7z x -y -omesa mesa/*.7z x64 >/dev/null && cp mesa/x64/{opengl32,libgallium_wgl}.dll "$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin/" && cp mesa/x64/{opengl32,libgallium_wgl}.dll "$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin/inti/" || echo TANPA-MESA; cp mesa/x64/{vulkan_lvp.dll,lvp_icd.x86_64.json} mesa/ 2>/dev/null && export VK_DRIVER_FILES="$(cygpath -w "$PWD/mesa/lvp_icd.x86_64.json")"; export GALLIUM_DRIVER=llvmpipe MESA_GL_VERSION_OVERRIDE=4.5
-  X="$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe"; G=0; node uji/uji.mjs "$X" windows || G=1
+  X="$LOCALAPPDATA\\Programs\\Gaming Sanctuary\\Gaming Sanctuary.exe"; G=0; node uji/uji.mjs "$X" windows || G=1; python uji/setelan.py "$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin" || G=1
   node uji/trap.mjs "$X" BLUS99999 || G=1; node uji/trap.mjs "$X" BCUS98174 || G=1; [ $G = 0 ]
 fi
