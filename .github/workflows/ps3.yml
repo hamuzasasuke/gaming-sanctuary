@@ -1,0 +1,57 @@
+name: Mesin PS3 Mac
+on:
+  push:
+    branches: [ps3]
+permissions:
+  contents: read
+concurrency: {group: ps3, cancel-in-progress: true}
+jobs:
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 350
+    env: {CCACHE_DIR: '${{ github.workspace }}/ccache', CCACHE_MAXSIZE: 2G}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with: {path: ccache, key: 'ps3-${{ github.run_id }}', restore-keys: ps3-}
+      - name: Alat
+        run: |
+          set -eo pipefail; mkdir -p alat ccache; cd alat
+          curl -fsSL https://micro.mamba.pm/api/micromamba/osx-64/latest | tar xj bin/micromamba; export MAMBA_ROOT_PREFIX=$PWD/m
+          ./bin/micromamba create -qy -p $PWD/host -c conda-forge --platform osx-64 clang=22.1 clangxx=22.1 llvm-tools=22.1 cmake ninja ccache
+          ./bin/micromamba create -qy -p $PWD/arm -c conda-forge --platform osx-arm64 llvmdev=22.1 zlib zstd-static libxml2-devel || ./bin/micromamba create -qy -p $PWD/arm -c conda-forge --platform osx-arm64 llvmdev=22.1 zlib zstd libxml2
+          host/bin/clang --version; ls arm/lib | grep -E "libLLVMCore|libz|libzstd|libxml2|libLLVM\." ; file arm/lib/libLLVMCore.a | head -2
+          curl -fsSL https://github.com/KhronosGroup/MoltenVK/releases/download/v1.4.2/MoltenVK-macos.tar | tar x; ls MoltenVK/MoltenVK
+      - name: Sumber
+        run: |
+          set -eo pipefail; git clone -q --filter=blob:none https://github.com/WizzardSK/rpcs3-libretro src; cd src; git checkout -q $(cat ../ps3/commit.txt); git log -1 --format='%H %ad'
+          git apply --stat --apply ../ps3/tambalan.patch
+          git submodule -q update --init --depth 1 $(awk '/path/ && !/llvm/ && !/opencv/ && !/libsdl-org/ && !/zlib/ { print $3 }' .gitmodules)
+      - name: Siapkan
+        run: |
+          set -eo pipefail; A=$PWD/alat; cd src; export PATH=$A/host/bin:$PATH MACOSX_DEPLOYMENT_TARGET=14.0; SDK=$(xcrun --sdk macosx --show-sdk-path)
+          cmake -S . -B build -G Ninja -DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR=arm64 -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=$A/host/bin/clang -DCMAKE_CXX_COMPILER=$A/host/bin/clang++ -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DCMAKE_AR=/usr/bin/ar -DCMAKE_RANLIB=/usr/bin/ranlib -DCMAKE_LINKER=/usr/bin/ld -DCMAKE_INSTALL_NAME_TOOL=/usr/bin/install_name_tool \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 -DCMAKE_OSX_SYSROOT="$SDK" \
+            -DCMAKE_IGNORE_PREFIX_PATH="/opt/homebrew;/usr/local;/opt/local" -DCMAKE_PREFIX_PATH=$A/arm \
+            -DBUILD_LIBRETRO_CORE_ONLY=ON -DWITH_LLVM=ON -DBUILD_LLVM=OFF -DSTATIC_LINK_LLVM=ON -DLLVM_DIR=$A/arm/lib/cmake/llvm \
+            -DUSE_NATIVE_INSTRUCTIONS=OFF -DUSE_PRECOMPILED_HEADERS=OFF -DUSE_SYSTEM_FFMPEG=OFF -DUSE_SYSTEM_CURL=OFF -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF -DUSE_NGHTTP2=OFF \
+            -Dprotobuf_FORCE_FETCH_DEPENDENCIES=ON -Dprotobuf_HAVE_BUILTIN_ATOMICS=ON -DUSE_SDL=OFF -DUSE_FAUDIO=OFF -DUSE_DISCORD_RPC=OFF -DUSE_SYSTEM_OPENCV=OFF -DUSE_LTO=OFF \
+            -DUSE_SYSTEM_MVK=ON -DVulkan_INCLUDE_DIR=$A/MoltenVK/MoltenVK/include -DVulkan_LIBRARY=$A/MoltenVK/MoltenVK/dynamic/dylib/macOS/libMoltenVK.dylib
+      - name: Rakit
+        run: |
+          set -eo pipefail; export PATH=$PWD/alat/host/bin:$PATH MACOSX_DEPLOYMENT_TARGET=14.0; cd src; cmake --build build --target rpcs3_libretro -j 5 -- -k 30 2>&1 | grep -vE "^\[[0-9]+/[0-9]+\] (Building|Linking|Generating)|warning:" | tail -400
+          ccache -s | head -8
+      - name: Kemas
+        run: |
+          set -eo pipefail; mkdir -p hasil; C=hasil/rpcs3_libretro.dylib; cp "$(find src/build -name rpcs3_libretro.dylib | head -1)" $C; strip -x $C; otool -L $C
+          MVK=$(otool -L $C | awk '/libMoltenVK/ {print $1}'); [ -z "$MVK" ] || install_name_tool -change "$MVK" @rpath/MoltenVK.framework/MoltenVK $C
+          for r in $(otool -l $C | awk '$1 == "cmd" && $2 == "LC_RPATH" {getline; getline; print $2}'); do case "$r" in @*) ;; *) install_name_tool -delete_rpath "$r" $C ;; esac; done
+          codesign -f -s - $C; lipo -info $C; otool -L $C; ls -la hasil; cp src/rpcs3/libretro/rpcs3_libretro.info hasil/; nm -m $C | grep -c icache || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: ps3-mac-arm64, path: hasil}
+      - uses: actions/cache/save@v4
+        if: always()
+        with: {path: ccache, key: 'ps3-${{ github.run_id }}'}

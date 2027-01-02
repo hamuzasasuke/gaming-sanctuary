@@ -1,0 +1,3 @@
+Mesin PS3 Gaming Sanctuary untuk Mac Apple Silicon.
+Dasar: https://github.com/WizzardSK/rpcs3-libretro (GPL-2.0), commit di ps3/commit.txt, ditambah tambalan.patch.
+Tambalan: kode SPU baru dibersihkan dari cache instruksi semua inti sebelum dipakai (RPCS3 issue 20216).

@@ -1,3 +1,0 @@
-gba,psp,ps3,ps3,ps3,ps3,ps3,ps3,ps3,ps3,ps3,ps3,3ds,ps3
-
-# 62g

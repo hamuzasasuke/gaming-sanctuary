@@ -1,9 +1,0 @@
-Gaming Sanctuary: emulator untuk iPhone, iPad, Mac, dan Windows
-© 2026 Hamza Agung Sedayu
-
-Pemutar (main.js, kerja.js, suara.js, main.css): GPL-2.0 atau yang lebih baru.
-gba.js: mGBA 0.10.5, MPL-2.0. Kode sumber: https://github.com/mgba-emu/mgba (tag 0.10.5)
-ps1.js: PCSX ReARMed, GPL-2.0. Kode sumber dan penghubungnya ada di sumber.zip:
-https://hamuzasasuke.github.io/gaming-sanctuary/emu/sumber.zip
-nds.js: melonDS, GPL-3.0. Kode sumber: https://github.com/libretro/melonDS, penghubungnya di sumber.zip
-Game contoh Kejar Bintang dibuat sendiri. Tidak ada game atau BIOS yang disertakan.

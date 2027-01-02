@@ -1,0 +1,159 @@
+diff --git a/Utilities/JIT.h b/Utilities/JIT.h
+index cb80f97..360f6ba 100644
+--- a/Utilities/JIT.h
++++ b/Utilities/JIT.h
+@@ -435,6 +435,10 @@ namespace asmjit
+ #endif
+ }
+ 
++// Gaming Sanctuary: make freshly written code visible to every core before it is published
++// (macOS arm64 SIGILL in SPU code, RPCS3 issue 20216)
++void jit_flush_code(const void* ptr, usz size) noexcept;
++
+ #ifdef __APPLE__
+ struct jit_write_guard
+ {
+diff --git a/Utilities/JITASM.cpp b/Utilities/JITASM.cpp
+index 6da3669..b599985 100644
+--- a/Utilities/JITASM.cpp
++++ b/Utilities/JITASM.cpp
+@@ -16,6 +16,9 @@
+ 
+ #if defined(__APPLE__)
+ #include <mutex>
++#if defined(ARCH_ARM64)
++#include <libkern/OSCacheControl.h>
++#endif
+ #endif
+ 
+ LOG_CHANNEL(jit_log, "JIT");
+@@ -303,6 +306,20 @@ u8* jit_runtime::peek(bool exec) noexcept
+ 	}
+ }
+ 
++void jit_flush_code([[maybe_unused]] const void* ptr, [[maybe_unused]] usz size) noexcept
++{
++#if defined(ARCH_ARM64)
++#if defined(__APPLE__)
++	sys_icache_invalidate(const_cast<void*>(ptr), size);
++#else
++	char* const beg = const_cast<char*>(static_cast<const char*>(ptr));
++	__builtin___clear_cache(beg, beg + size);
++#endif
++	asm volatile("DSB ISH" ::: "memory");
++	asm volatile("ISB" ::: "memory");
++#endif
++}
++
+ void jit_runtime::initialize()
+ {
+ 	if (!s_code_init.empty() || !s_data_init.empty())
+diff --git a/Utilities/JITLLVM.cpp b/Utilities/JITLLVM.cpp
+index 790032a..8f62b8f 100644
+--- a/Utilities/JITLLVM.cpp
++++ b/Utilities/JITLLVM.cpp
+@@ -238,6 +238,9 @@ struct MemoryManager1 : llvm::RTDyldMemoryManager
+ 	u64 data_ro_ptr = 0;
+ 	u64 data_rw_ptr = 0;
+ 
++	// Code written since the last finalizeMemory()
++	std::vector<std::pair<u8*, usz>> m_new_code;
++
+ 	// First fallback for non-existing symbols
+ 	// May be a memory container internally
+ 	std::function<u64(const std::string&)> m_symbols_cement;
+@@ -356,7 +359,14 @@ struct MemoryManager1 : llvm::RTDyldMemoryManager
+ 
+ 	u8* allocateCodeSection(uptr size, uint align, uint /*sec_id*/, llvm::StringRef /*sec_name*/) override
+ 	{
+-		return allocate(code_ptr, m_code_mems, size, align, utils::protection::wx);
++		u8* const ptr = allocate(code_ptr, m_code_mems, size, align, utils::protection::wx);
++
++		if (ptr)
++		{
++			m_new_code.emplace_back(ptr, size);
++		}
++
++		return ptr;
+ 	}
+ 
+ 	u8* allocateDataSection(uptr size, uint align, uint /*sec_id*/, llvm::StringRef /*sec_name*/, bool is_ro) override
+@@ -372,6 +382,14 @@ struct MemoryManager1 : llvm::RTDyldMemoryManager
+ 
+ 	bool finalizeMemory(std::string* = nullptr) override
+ 	{
++		// Relocations are applied: nobody has the address of this code yet
++		for (const auto& [ptr, size] : m_new_code)
++		{
++			jit_flush_code(ptr, size);
++		}
++
++		m_new_code.clear();
++
+ 		return false;
+ 	}
+ 
+diff --git a/rpcs3/Emu/Cell/SPUCommonRecompiler.cpp b/rpcs3/Emu/Cell/SPUCommonRecompiler.cpp
+index 60705bf..b725894 100644
+--- a/rpcs3/Emu/Cell/SPUCommonRecompiler.cpp
++++ b/rpcs3/Emu/Cell/SPUCommonRecompiler.cpp
+@@ -1969,6 +1969,9 @@ spu_function_t spu_runtime::rebuild_ubertrampoline(u32 id_inst)
+ 		std::string fname;
+ 		fmt::append(fname, "__ub%u", m_flat_list.size());
+ 		jit_announce(wxptr, raw - wxptr, fname);
++
++		// Must precede the installation below
++		jit_flush_code(wxptr, raw - wxptr);
+ 	}
+ 
+ 	if (auto _old = stuff_it->trampoline.compare_and_swap(nullptr, result))
+@@ -2114,6 +2117,8 @@ spu_function_t spu_runtime::make_branch_patchpoint(u16 data) const
+ 	asm("ISB");
+ 	asm("DSB ISH");
+ 
++	jit_flush_code(patch_fn, raw - patch_fn);
++
+ 	return reinterpret_cast<spu_function_t>(patch_fn);
+ #else
+ #error "Unimplemented"
+@@ -2174,6 +2179,7 @@ void spu_recompiler_base::dispatch(spu_thread& spu, void*, u8* rip)
+ 		pthread_jit_write_protect_np(false);
+ #endif
+ 		atomic_storage<u128>::release(*reinterpret_cast<u128*>(rip), result);
++		jit_flush_code(rip, 16);
+ #if defined(__APPLE__)
+ 		pthread_jit_write_protect_np(true);
+ #endif
+@@ -2322,6 +2328,7 @@ void spu_recompiler_base::branch(spu_thread& spu, void*, u8* rip)
+ 	pthread_jit_write_protect_np(false);
+ #endif
+ 	atomic_storage<u128>::release(*reinterpret_cast<u128*>(rip), result);
++	jit_flush_code(rip, 16);
+ #if defined(__APPLE__)
+ 	pthread_jit_write_protect_np(true);
+ #endif
+diff --git a/rpcs3/Emu/Cell/SPULLVMRecompiler.cpp b/rpcs3/Emu/Cell/SPULLVMRecompiler.cpp
+index c78bbf3..945de38 100644
+--- a/rpcs3/Emu/Cell/SPULLVMRecompiler.cpp
++++ b/rpcs3/Emu/Cell/SPULLVMRecompiler.cpp
+@@ -4306,9 +4306,6 @@ public:
+ 		// Install unconditionally, possibly replacing existing one from spu_fast
+ 		add_loc->compiled = fn;
+ 
+-		add_loc->llvm_state = spu_item::llvm_build_state::built;
+-		add_loc->llvm_state.notify_all();
+-
+ 		// Rebuild trampoline if necessary
+ 		if (!m_spurt->rebuild_ubertrampoline(func.data[0]))
+ 		{
+@@ -4325,6 +4322,10 @@ public:
+ 
+ 		add_loc->compiled.notify_all();
+ 
++		// Waiters may run the function as soon as they see this
++		add_loc->llvm_state = spu_item::llvm_build_state::built;
++		add_loc->llvm_state.notify_all();
++
+ 		if (g_cfg.core.spu_debug)
+ 		{
+ 			out.flush();
