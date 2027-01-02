@@ -416,7 +416,7 @@ html:not([lang=id]) [data-ar] b{hyphens:auto;-webkit-hyphens:auto}
 .mkx{position:relative;display:grid;place-items:center;aspect-ratio:3/4;border-radius:10px;background:var(--tint);color:var(--acc)}.mkx .i{width:44px;height:44px}.mkx i{position:absolute;top:0;left:0;right:0;padding:5px 9px;border-radius:10px 10px 0 0;background:#5A4AA8;color:#fff;font:400 20px/1 Px,monospace}
 .adamain nav button{overflow:hidden}@media (max-width:380px){.adamain nav button{font-size:10.500px;letter-spacing:-.01em}}
 @media (max-width:340px){.l-ja.adamain nav button,.l-fr.adamain nav button{font-size:9.500px;letter-spacing:-.03em}}
-.mky{margin:2px 16px 14px;max-width:420px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.mky:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}.mkx i.ps1{background:#6F7F8A}.mkx i.nds{background:#4F74A8}.mkx i.psp{background:#66739A}.mkx i.n64{background:#3F8060}.mkx i.gc{background:#5A3E9B}.mkx i[class="3ds"]{background:#B24A56}.mkx i.ps2{background:#27408F}.mkx i.dc{background:#B0642A}
+.mky{margin:2px 16px 14px;max-width:420px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.mky:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}.mkx i.ps1{background:#6F7F8A}.mkx i.nds{background:#4F74A8}.mkx i.psp{background:#66739A}.mkx i.n64{background:#3F8060}.mkx i.gc{background:#5A3E9B}.mkx i[class="3ds"]{background:#B24A56}.mkx i.ps2{background:#27408F}.mkx i.vita{background:#3D5BA9}.mkx i.dc{background:#B0642A}
 .btn.mkh{color:#E5604C;border-color:#E5604C;width:100%}.foot .btn.mkh{width:auto}
 
 /* 4.8 TV Trailer */
