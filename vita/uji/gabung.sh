@@ -15,7 +15,7 @@ for m in re.finditer(r'<node [^>]*>',s):
     t=re.search(r' text="([^"]*)"',m[0])[1]; d=re.search(r'content-desc="([^"]*)"',m[0])[1]; b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',m[0])[1])))
     if (r.fullmatch(t) or r.fullmatch(d)) and b[2]-b[0]>5 and b[3]-b[1]>5: print((b[0]+b[2])//2,(b[1]+b[3])//2); break
 P
-); [ "$X" ] && { adb shell input tap $X; n "ketuk $1 @ $X"; return 0; }; sleep 3; done; n "TIDAK KETEMU $1"; cp u.xml h/u-$1.xml; return 1; }
+); [ "$X" ] && { adb shell input tap $X; n "ketuk $1 @ $X"; return 0; }; sleep 3; done; n "TIDAK KETEMU $1"; cp u.xml "h/u-$(echo "$1" | tr -cd A-Za-z).xml"; return 1; }
 adb logcat -c; adb shell am start -W -n $G/.MainActivity >/dev/null; sleep 25; shot 1-gs; ketuk "Nanti|Lewati|Mulai|OK|Tutup|Bahasa Indonesia"; sleep 2; shot 2-gs; ketuk Mainkan; sleep 3; ketuk Vita; sleep 4; shot 3-vita; ketuk "GS Uji"; sleep 20; shot 4-main; n fokus $(adb shell dumpsys window | grep mCurrentFocus)
 adb shell input keyevent BACK; sleep 3; shot 5-jeda; ketuk "Keluar"; sleep 3; shot 6-keluar; ketuk "Keluar|Ya|Exit"; sleep 6; shot 7-kembali; n fokus $(adb shell dumpsys window | grep mCurrentFocus); ketuk "Pasang game"; sleep 6; shot 8-pasang
 adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | head -30 | tee -a $L; adb logcat -d > h/logcat.txt; exit 0
