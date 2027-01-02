@@ -1,7 +1,7 @@
 // Gaming Sanctuary untuk Mac dan Windows. (c) 2026 Hamza Agung Sedayu. Hak cipta dilindungi.
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,net,nativeTheme,nativeImage,clipboard,session,WebContentsView,ShareMenu,screen}=require('electron');
 const fs=require('fs'),path=require('path'),os=require('os'),z=require('zlib'),c=require('crypto'),{pathToFileURL,fileURLToPath}=require('url'),apk=require('./apk');
-const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||54,CANG=+process.env.GS_CANG||72,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
+const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||54,CANG=+process.env.GS_CANG||73,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
 if(process.env.GS_DATA)app.setPath('userData',process.env.GS_DATA);
 app.setName('Gaming Sanctuary');if(!app.requestSingleInstanceLock())app.quit();
 const U=(...p)=>path.join(app.getPath('userData'),...p),read=(f,d)=>{try{return fs.readFileSync(f,'utf8')}catch(e){return d||''}},rm=f=>{try{fs.rmSync(f,{recursive:true,force:true})}catch(e){}};
@@ -194,6 +194,8 @@ process.on('uncaughtException',e=>{try{fs.writeFileSync(U('galat.txt'),`Gaming S
 // database bawaan pemasang: dipakai kalau yang tersimpan belum ada atau lebih lama
 function seed(){try{const v=t=>+(/"ver":\s*(\d{10})/.exec(t.slice(0,400))||[])[1]||0,b=z.gunzipSync(fs.readFileSync(path.join(__dirname,'awal.dbgame')),{maxOutputLength:60e6}),n=b.toString('utf8',0,400);let o='';try{const h=fs.openSync(U('data.json'),'r'),q=Buffer.alloc(400),l=fs.fstatSync(h).size,e=Buffer.alloc(16);fs.readSync(h,q,0,400,0);fs.readSync(h,e,0,16,Math.max(0,l-16));fs.closeSync(h);if(e.toString('utf8').replace(/\0/g,'').trim().endsWith('}'))o=q.toString('utf8')}catch(e){}if(v(n)>v(o))put(U('data.json'),b)}catch(e){}}
 app.whenReady().then(async()=>{if(WIN)app.setAppUserModelId('id.hamza.gamingsanctuary');await tvServer();fs.mkdirSync(U(),{recursive:true});session.defaultSession.setPermissionRequestHandler((w,p,cb)=>cb(p==='fullscreen'||p==='screen-wake-lock'));
+  // stik Switch Pro dan tiruannya dibaca halaman aplikasi sendiri lewat WebHID (docs/emu/main.js); perangkat lain tidak diizinkan
+  session.defaultSession.setDevicePermissionHandler(d=>d.deviceType==='hid'&&String(d.origin).startsWith('file:')&&d.device.vendorId===0x057e&&d.device.productId===0x2009);
   // halaman tidak boleh memakai internet sendiri; semua unduhan lewat daftar alamat di atas
   session.defaultSession.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*']},(d,cb)=>{let k=!!(win&&d.webContentsId===win.webContents.id);if(k){const f=d.frame;if(TVA&&d.url.startsWith(TVA)||MU&&d.url===MU||d.resourceType==='image'&&d.url.startsWith('https://i.ytimg.com/vi/')||f&&f.parent)k=false}cb({cancel:k})});
   nativeTheme.on('updated',()=>js(`window.setDark&&setDark(${nativeTheme.shouldUseDarkColors})`));seed();pickAssets();menu();create();setTimeout(prune,8000)});
