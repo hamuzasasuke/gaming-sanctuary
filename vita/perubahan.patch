@@ -1,5 +1,5 @@
 diff --git a/android/app/build.gradle b/android/app/build.gradle
-index 424d396..4631290 100644
+index 424d396..b3226e0 100644
 --- a/android/app/build.gradle
 +++ b/android/app/build.gradle
 @@ -23,14 +23,14 @@ android {
@@ -12,8 +12,8 @@ index 424d396..4631290 100644
  		targetSdk = 37
 -		versionCode = 21
 -		versionName = "0.2.1"
-+		versionCode = 1
-+		versionName = "1.0"
++		versionCode = 2
++		versionName = "1.1"
  
  		ndk {
 -			abiFilters "arm64-v8a", "x86_64"
@@ -22,7 +22,7 @@ index 424d396..4631290 100644
  	}
  
 diff --git a/android/app/src/main/AndroidManifest.xml b/android/app/src/main/AndroidManifest.xml
-index 29949e0..bbab82b 100644
+index 29949e0..2598f88 100644
 --- a/android/app/src/main/AndroidManifest.xml
 +++ b/android/app/src/main/AndroidManifest.xml
 @@ -93,7 +93,7 @@
@@ -49,7 +49,16 @@ index 29949e0..bbab82b 100644
              tools:targetApi="r">
  
              <intent-filter>
-@@ -121,7 +123,7 @@
+@@ -117,11 +119,16 @@
+             </intent-filter>
+         </activity>
+ 
++        <!-- daftar game untuk Gaming Sanctuary; pemanggilnya diperiksa tanda tangannya di dalam kode -->
++        <provider android:name=".LibraryProvider"
++            android:authorities="id.hamza.gsvita.daftar"
++            android:exported="true" />
++
+         <!-- SDL game rendering activity -->
          <activity android:name=".Emulator"
              android:alwaysRetainTaskState="true"
              android:launchMode="singleTop"
@@ -164,6 +173,145 @@ index 32a2888..0e74852 100644
              }
              return true;
          }
+diff --git a/android/app/src/main/java/org/vita3k/emulator/LibraryProvider.java b/android/app/src/main/java/org/vita3k/emulator/LibraryProvider.java
+new file mode 100644
+index 0000000..1000bb7
+--- /dev/null
++++ b/android/app/src/main/java/org/vita3k/emulator/LibraryProvider.java
+@@ -0,0 +1,133 @@
++// Gaming Sanctuary. (c) 2027 Hamza Agung Sedayu. GPL-2.0-or-later
++package org.vita3k.emulator;
++
++import android.content.ContentProvider;
++import android.content.ContentValues;
++import android.content.Context;
++import android.content.pm.PackageManager;
++import android.database.Cursor;
++import android.database.MatrixCursor;
++import android.net.Uri;
++import android.os.Binder;
++import android.os.Bundle;
++import android.os.Process;
++
++import java.io.BufferedReader;
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.FileReader;
++import java.io.IOException;
++import java.nio.ByteBuffer;
++import java.nio.ByteOrder;
++import java.nio.charset.StandardCharsets;
++import java.util.Arrays;
++
++/**
++ * Daftar game yang terpasang, dibaca oleh aplikasi Gaming Sanctuary. Hanya bisa dibaca, dan hanya oleh aplikasi yang
++ * ditandatangani kunci yang sama.
++ */
++public class LibraryProvider extends ContentProvider {
++    private static final String[] COLUMNS = {"id", "title"};
++
++    @Override
++    public boolean onCreate() {
++        return true;
++    }
++
++    private void checkCaller(Context context) {
++        final int uid = Binder.getCallingUid();
++        if (uid != Process.myUid()
++                && context.getPackageManager().checkSignatures(uid, Process.myUid()) != PackageManager.SIGNATURE_MATCH)
++            throw new SecurityException("Not allowed");
++    }
++
++    @Override
++    public Cursor query(Uri uri, String[] projection, String selection, String[] args, String order) {
++        final Context context = getContext();
++        if (context == null)
++            return null;
++        checkCaller(context);
++
++        final File root = storage(context);
++        final MatrixCursor cursor = new MatrixCursor(COLUMNS);
++        final File[] games = new File(root, "ux0/app").listFiles();
++        if (games != null) {
++            Arrays.sort(games);
++            for (File game : games) {
++                final File sfo = new File(game, "sce_sys/param.sfo");
++                if (!game.getName().matches("[A-Za-z0-9]{9}") || !sfo.isFile())
++                    continue;
++                cursor.addRow(new Object[]{game.getName(), title(sfo, game.getName())});
++            }
++        }
++        final Bundle extras = new Bundle();
++        extras.putBoolean("firmware", filled(new File(root, "vs0/sys/external")) && filled(new File(root, "sa0/data/font/pvf")));
++        cursor.setExtras(extras);
++        return cursor;
++    }
++
++    private static boolean filled(File directory) {
++        final String[] names = directory.list();
++        return names != null && names.length > 0;
++    }
++
++    /** Folder penyimpanan bisa dipindahkan pengguna lewat setelan (pref-path). */
++    private static File storage(Context context) {
++        final File base = context.getExternalFilesDir(null) != null ? context.getExternalFilesDir(null) : context.getFilesDir();
++        try (BufferedReader reader = new BufferedReader(new FileReader(new File(base, "config.yml")))) {
++            String line;
++            while ((line = reader.readLine()) != null) {
++                if (!line.startsWith("pref-path:"))
++                    continue;
++                final String path = line.substring(10).trim().replaceAll("^[\"']|[\"']$", "");
++                if (path.startsWith("/") && new File(path).isDirectory())
++                    return new File(path);
++            }
++        } catch (IOException ignored) {
++            // belum pernah dibuka: pakai folder bawaan
++        }
++        return new File(base, "vita");
++    }
++
++    static String title(File sfo, String fallback) {
++        final byte[] data = new byte[(int) Math.min(sfo.length(), 65536)];
++        try (FileInputStream in = new FileInputStream(sfo)) {
++            int at = 0, n;
++            while (at < data.length && (n = in.read(data, at, data.length - at)) > 0)
++                at += n;
++            return title(data, fallback);
++        } catch (IOException | RuntimeException e) {
++            return fallback;
++        }
++    }
++
++    static String title(byte[] data, String fallback) {
++        final ByteBuffer b = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
++        if (b.getInt(0) != 0x46535000)
++            return fallback;
++        final int keys = b.getInt(8), values = b.getInt(12), count = b.getInt(16);
++        String title = fallback;
++        for (int i = 0; i < count && i < 256; i++) {
++            final int entry = 20 + i * 16;
++            final String key = text(data, keys + (b.getShort(entry) & 0xffff), 64);
++            if (!"TITLE".equals(key) && !("STITLE".equals(key) && title.equals(fallback)))
++                continue;
++            final String value = text(data, values + b.getInt(entry + 12), b.getInt(entry + 4)).replace('\n', ' ').trim();
++            if (!value.isEmpty())
++                title = value;
++        }
++        return title;
++    }
++
++    private static String text(byte[] data, int from, int limit) {
++        int to = from;
++        while (to < data.length && to - from < limit && data[to] != 0)
++            to++;
++        return new String(data, from, to - from, StandardCharsets.UTF_8);
++    }
++
++    @Override public String getType(Uri uri) { return null; }
++    @Override public Uri insert(Uri uri, ContentValues values) { throw new UnsupportedOperationException(); }
++    @Override public int delete(Uri uri, String selection, String[] args) { throw new UnsupportedOperationException(); }
++    @Override public int update(Uri uri, ContentValues values, String selection, String[] args) { throw new UnsupportedOperationException(); }
++}
 diff --git a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java b/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
 index 51679da..6be8acc 100644
 --- a/android/app/src/main/java/org/vita3k/emulator/overlay/InputOverlay.java
