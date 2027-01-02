@@ -1,6 +1,6 @@
 # menyusun folder mesin: susun-mesin.py <win32|darwin|linux> <x64|arm64> <tujuan> [folder inti yang sudah ada]
 import sys,os,shutil,zipfile,urllib.request,io,json,hashlib
-PS3M=('https://github.com/hamuzasasuke/gaming-sanctuary/releases/download/mesin-ps3-1/rpcs3_libretro.dylib.zip','ISI')
+PS3M=('https://github.com/hamuzasasuke/gaming-sanctuary/releases/download/mesin-ps3-1/rpcs3_libretro.dylib.zip','1cfc7621f9940d31a0ae627ad9000e1d7b37f1c9f94f19e293383b267e526e69')
 P,A,O=sys.argv[1:4]; ADA=sys.argv[4] if len(sys.argv)>4 else None; H=os.path.dirname(os.path.abspath(__file__)); D={'win32':('windows/x86_64','dll'),'linux':('linux/x86_64','so'),'darwin':('apple/osx/'+('arm64' if A=='arm64' else 'x86_64'),'dylib')}[P]
 shutil.rmtree(O,ignore_errors=True); os.makedirs(O+'/inti'); x='.exe' if P=='win32' else ''; shutil.copy(f'{H}/mesin/hasil/gs-mesin-{P}-{A}{x}',O+'/gs-mesin'+x); os.chmod(O+'/gs-mesin'+x,0o755); cat={}
 for c in ('melondsds','ppsspp','mupen64plus_next','flycast','dolphin','azahar','pcsx2','rpcs3'):
@@ -13,6 +13,7 @@ for c in ('melondsds','ppsspp','mupen64plus_next','flycast','dolphin','azahar','
             except Exception as e: print(n,e); assert k<3
         if (P,A,c)==('darwin','arm64','rpcs3'): assert hashlib.sha256(b).hexdigest()==PS3M[1],'sidik mesin PS3'
         zipfile.ZipFile(io.BytesIO(b)).extract(n,O+'/inti')
+        if (P,A,c)==('darwin','arm64','rpcs3'): zipfile.ZipFile(io.BytesIO(b)).extract('libzstd.1.dylib',O+'/inti'); os.chmod(O+'/inti/libzstd.1.dylib',0o755)
     os.chmod(O+'/inti/'+n,0o755); cat[n]=hashlib.sha256(open(O+'/inti/'+n,'rb').read()).hexdigest()
 if P=='darwin' and not ADA:
     # RPCS3 di Mac memakai MoltenVK (Apache-2.0) dari rilis resmi Khronos
