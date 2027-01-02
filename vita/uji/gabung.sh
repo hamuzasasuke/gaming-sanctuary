@@ -17,5 +17,11 @@ for m in re.finditer(r'<node [^>]*>',s):
 P
 ); [ "$X" ] && { adb shell input tap $X; n "ketuk $1 @ $X"; return 0; }; sleep 3; done; n "TIDAK KETEMU $1"; cp u.xml "h/u-$(echo "$1" | tr -cd A-Za-z).xml"; return 1; }
 adb logcat -c; adb shell am start -W -n $G/.MainActivity >/dev/null; sleep 25; shot 1-gs; ketuk Wait 1; ketuk Masuk; sleep 2; ketuk Nanti 3; sleep 2; ketuk Nanti 3; sleep 1; ketuk Wait 1; shot 2-gs; ketuk Mainkan; sleep 3; ketuk Vita; sleep 4; shot 3-vita; ketuk "GS Uji"; sleep 20; shot 4-main; n fokus $(adb shell dumpsys window | grep mCurrentFocus)
-adb shell input keyevent BACK; sleep 3; shot 5-jeda; ketuk "Keluar"; sleep 3; shot 6-keluar; ketuk "Keluar|Ya|Exit"; sleep 6; shot 7-kembali; n fokus $(adb shell dumpsys window | grep mCurrentFocus); ketuk "Pasang game"; sleep 6; shot 8-pasang
+adb shell input keyevent BACK; sleep 3; shot 5-jeda; ketuk "Keluar|Exit"; sleep 3; shot 6-keluar; python3 - <<P > xy
+import re,subprocess
+subprocess.run("adb shell uiautomator dump /sdcard/u.xml; adb pull /sdcard/u.xml u2.xml",shell=True,capture_output=True)
+L=[list(map(int,re.findall(r"[0-9]+",b))) for b in re.findall(r'text="(?:Exit|Keluar)"[^>]*bounds="([^"]*)"',open("u2.xml",encoding="utf8").read())]
+b=min(L,key=lambda b:abs((b[0]+b[2])/2-1200)) if L else [0,0,0,0]; print((b[0]+b[2])//2,(b[1]+b[3])//2)
+P
+n dialog $(cat xy); adb shell input tap $(cat xy); sleep 8; shot 7-kembali; n fokus $(adb shell dumpsys window | grep mCurrentFocus); ketuk "Pasang game"; sleep 6; shot 8-pasang
 adb logcat -d | grep -E "FATAL EXCEPTION" -A8 | head -30 | tee -a $L; adb logcat -d > h/logcat.txt; exit 0
