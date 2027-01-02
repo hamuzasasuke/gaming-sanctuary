@@ -12,10 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # cabang Mac 6.8: hanya paket Mac; Windows dan uji lama dikembalikan saat digabung ke main
-          - {os: ubuntu-latest, j: mac-linux, arch: 'arm64 x64'}
+          - {os: windows-latest, j: windows, arch: x64}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     defaults: {run: {shell: bash, working-directory: desktop}}
     steps:
       - run: git config --global core.autocrlf false

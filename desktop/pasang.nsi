@@ -26,7 +26,10 @@ BrandingText "© 2026 Hamza Agung Sedayu"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Indonesian"
 !insertmacro MUI_LANGUAGE "English"
-VIProductVersion "${V}.0.0"
+!ifndef V4
+!define V4 "${V}.0.0"
+!endif
+VIProductVersion "${V4}"
 VIAddVersionKey /LANG=0 "ProductName" "${N}"
 VIAddVersionKey /LANG=0 "CompanyName" "Hamza Agung Sedayu"
 VIAddVersionKey /LANG=0 "LegalCopyright" "© 2026 Hamza Agung Sedayu"
