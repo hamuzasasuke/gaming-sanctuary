@@ -1,4 +1,4 @@
-GAMING SANCTUARY PS VITA 1.0
+GAMING SANCTUARY PS VITA 1.1
 Emulator PS Vita. Mesinnya Vita3K (GPL-2.0), dirakit dan disempurnakan untuk Gaming Sanctuary.
 Game, firmware, dan kunci tidak disediakan. Pakai milik Anda sendiri.
 

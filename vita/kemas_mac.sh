@@ -5,7 +5,7 @@ rm -f "$C/Resources/discord_game_sdk.dylib" "$C/Resources/Vita3K.icns" "$C/Resou
 mkdir i.iconset; for s in 16 32 128 256 512; do sips -z $s $s ../vita/ikon-1024.png --out i.iconset/icon_${s}x$s.png >/dev/null; sips -z $((s*2)) $((s*2)) ../vita/ikon-1024.png --out i.iconset/icon_${s}x$s@2x.png >/dev/null; done; iconutil -c icns i.iconset -o "$C/Resources/gs.icns"; rm -r i.iconset
 chmod u+w "$C/Info.plist"; P=/usr/libexec/PlistBuddy; s(){ $P -c "Delete :$1" "$C/Info.plist" 2>/dev/null || true; $P -c "Add :$1 $2 $3" "$C/Info.plist"; }
 $P -c "Delete :CFBundleIconName" "$C/Info.plist" 2>/dev/null || true
-s CFBundleName string "$N"; s CFBundleDisplayName string "$N"; s CFBundleIconFile string gs.icns; s CFBundleVersion string 1.0; s CFBundleShortVersionString string 1.0; s NSHighResolutionCapable bool true; s LSApplicationCategoryType string public.app-category.games; s LSSupportsGameMode bool true
+s CFBundleName string "$N"; s CFBundleDisplayName string "$N"; s CFBundleIconFile string gs.icns; s CFBundleVersion string 1.1; s CFBundleShortVersionString string 1.1; s NSHighResolutionCapable bool true; s LSApplicationCategoryType string public.app-category.games; s LSSupportsGameMode bool true
 s NSCameraUsageDescription string "Dipakai hanya kalau game PS Vita Anda memakai kamera."; s NSMicrophoneUsageDescription string "Dipakai hanya kalau game PS Vita Anda memakai mikrofon."; s NSHumanReadableCopyright string "© 2027 Hamza Agung Sedayu. Vita3K, GPL-2.0-or-later."
 cp ../vita/COPYING.txt "$C/Resources/LISENSI GPL-2.0.txt"; cp "../vita/BACA DULU.txt" .
 codesign --force --deep --sign - "$N.app"; codesign --verify --deep --strict --verbose=2 "$N.app"
