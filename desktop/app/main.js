@@ -1,7 +1,7 @@
 // Gaming Sanctuary untuk Mac dan Windows. (c) 2026 Hamza Agung Sedayu. Hak cipta dilindungi.
 const {app,BrowserWindow,Menu,ipcMain,dialog,shell,net,nativeTheme,nativeImage,clipboard,session,WebContentsView,ShareMenu,screen}=require('electron');
 const fs=require('fs'),path=require('path'),os=require('os'),z=require('zlib'),c=require('crypto'),{pathToFileURL,fileURLToPath}=require('url'),apk=require('./apk');
-const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||54,CANG=+process.env.GS_CANG||77,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
+const WIN=process.platform==='win32',OS=WIN?'Windows':'Mac',CODE=+process.env.GS_KODE||54,CANG=+process.env.GS_CANG||78,SITUS=process.env.GS_SITUS||'https://hamuzasasuke.github.io/gaming-sanctuary/update/',FOLDER='1n-SBvQdDurhqMdIrgEuKJfo7q3jGrRLH';
 if(process.env.GS_DATA)app.setPath('userData',process.env.GS_DATA);
 app.setName('Gaming Sanctuary');if(!app.requestSingleInstanceLock())app.quit();
 const U=(...p)=>path.join(app.getPath('userData'),...p),read=(f,d)=>{try{return fs.readFileSync(f,'utf8')}catch(e){return d||''}},rm=f=>{try{fs.rmSync(f,{recursive:true,force:true})}catch(e){}};
@@ -129,6 +129,7 @@ const ps3Trap=()=>{try{return JSON.parse(read(fwD('gs-trap.json'),'[]'))}catch(e
 function ps3Siap(kk){ps3Mati=false;try{const u=ps3Mko(),H=new Set();let K={};try{K=JSON.parse(fs.readFileSync(emuF('ps3-kunci.json'),'utf8'))}catch(e){}for(const k in u)(K[k]||[]).forEach(x=>H.add(x));
   const sendiri=process.platform==='darwin'&&process.arch==='arm64'||!!process.env.GS_KK,db=u.rpcs3_database_override==='disabled'?{}:ps3Db(),T=new Set([...TRP,...ps3Trap()]),d=ps3CD();fs.mkdirSync(d,{recursive:true});const semua=u.gs_stub==='1'||sendiri&&u.gs_fbo==='enabled';
   const perlu=new Set();for(const i of new Set([...Object.keys(db),...T])){if(!/^[A-Z0-9]{4,12}$/.test(i))continue;const B=ymlBaca(db[i]&&db[i].config),W=[];if(u.gs_stub==='1'||u.gs_stub!=='0'&&T.has(i))W.push(['Core/Stub PPU Traps','1']);if(sendiri&&(u.gs_fbo==='enabled'||u.gs_fbo!=='disabled'&&!kk&&TRP.includes(i)))W.push(['Video/Force Strict FBO Sampling','true']);
+    /* The Last of Us berhenti di layar judul tanpa jeda ini */if(TRP.indexOf(i)>=0&&TRP.indexOf(i)<7&&!H.has('Video/Driver Wake-Up Delay'))W.push(['Video/Driver Wake-Up Delay','200']);
     let beda=W.length>0;for(const x of [...B.keys()])if(H.has(x)){B.delete(x);beda=true}if(!beda)continue;perlu.add(i);for(const [k,v] of W)B.set(k,v);const f=ps3Cfg(i),l=read(f,''),t=PS3H+'\n'+(ymlTulis(B)||'Core:\n  Stub PPU Traps: 0\n');if(l!==t&&(!l||l.startsWith(PS3H)))fs.writeFileSync(f,t)}
   for(const n of fs.readdirSync(d)){const m=/^config_([A-Z0-9]+)\.yml$/.exec(n);if(m&&!perlu.has(m[1])&&read(path.join(d,n),'').startsWith(PS3H))rm(path.join(d,n))}}catch(e){try{fs.writeFileSync(U('galat-ps3.txt'),String(e&&e.stack))}catch(_){}}try{fs.renameSync(ps3Log(),fwD('rpcs3_sebelumnya.log'))}catch(e){}}
 // catatan mesin dibaca sambil bermain: utas game yang mati tidak menutup mesinnya, jadi tanpa ini layarnya hitam terus tanpa kabar
