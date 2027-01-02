@@ -129,9 +129,13 @@ static SRWLOCK kS = SRWLOCK_INIT, kV = SRWLOCK_INIT; static void kunciK(SRWLOCK*
 #else
 static pthread_mutex_t kS = PTHREAD_MUTEX_INITIALIZER, kV = PTHREAD_MUTEX_INITIALIZER; static void kunciK(pthread_mutex_t* k) { pthread_mutex_lock(k); } static void kunciB(pthread_mutex_t* k) { pthread_mutex_unlock(k); }
 #endif
-static char *dsys, *dsim; static struct { char *k, *v; } op[256]; static int nop; static bool opb; static int pf = RETRO_PIXEL_FORMAT_0RGB1555; static double cfps = 60, crate = 44100, asp = 4 / 3.; static uint8_t* px; static size_t pxn; static int pw, ph; static bool baru, lewati; static int16_t* sn; static size_t snn, snc; static int kali;
+static char *dsys, *dsim; static struct { char *k, *v; } op[256]; static int nop; static struct { char *k, *v; } bwn[1024]; static int nbwn; static bool pakaiBw = true; static bool opb; static int pf = RETRO_PIXEL_FORMAT_0RGB1555; static double cfps = 60, crate = 44100, asp = 4 / 3.; static uint8_t* px; static size_t pxn; static int pw, ph; static bool baru, lewati; static int16_t* sn; static size_t snn, snc; static int kali;
 static uint32_t keys; static int16_t ax[4], pic[2], pt[3]; static uint16_t getar[2]; static struct retro_disk_control_ext_callback dc; static bool adadc; static retro_frame_time_callback_t ft; static retro_usec_t ftr; static retro_audio_callback_t acb; static retro_audio_set_state_callback_t acs;
 static uint8_t* ptp; static size_t ptn; static void opsi(const char* k, const char* v) { int i = 0; while (i < nop && strcmp(op[i].k, k)) i++; if (i == 256) return; if (i == nop) { op[nop++].k = strdup(k); } else free(op[i].v); op[i].v = strdup(v); opb = true; }
+// setelan bawaan mesin: dipakai untuk semua yang tidak diisi aplikasi. Tanpa ini nilainya kosong, misalnya batas tekstur N64 menjadi 0 dan mesinnya mogok begitu ada tekstur
+static void bawaan(const char* k, const char* v) { if (!k || !v) return; int i = 0; while (i < nbwn && strcmp(bwn[i].k, k)) i++; if (i == 1024) return; if (i == nbwn) bwn[nbwn++].k = strdup(k); else free(bwn[i].v); bwn[i].v = strdup(v); }
+static void bawaanV1(const struct retro_core_option_definition* o) { for (; o && o->key; o++) bawaan(o->key, o->default_value ? o->default_value : o->values[0].value); }
+static void bawaanV0(const struct retro_variable* o) { for (; o && o->key; o++) { const char* a = o->value ? strstr(o->value, "; ") : 0; if (!a) continue; char t[256]; size_t n = strcspn(a += 2, "|"); if (n < sizeof t) { memcpy(t, a, n); t[n] = 0; bawaan(o->key, t); } } }
 static void RETRO_CALLCONV catat(enum retro_log_level l, const char* f, ...) { if (l < RETRO_LOG_WARN && !cerewet) return; va_list a; va_start(a, f); vfprintf(stderr, f, a); va_end(a); fflush(stderr); }
 static retro_time_t RETRO_CALLCONV pUsec(void) { return (retro_time_t)(jam() * 1e6); } static retro_perf_tick_t RETRO_CALLCONV pTick(void) { return pUsec(); } static void RETRO_CALLCONV pN(struct retro_perf_counter* c) { (void)c; } static void RETRO_CALLCONV pL(void) {}
 static uint64_t RETRO_CALLCONV pCpu(void) {
@@ -149,13 +153,14 @@ static bool RETRO_CALLCONV env(unsigned c, void* d) { switch (c) {
   case RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY: case RETRO_ENVIRONMENT_GET_CORE_ASSETS_DIRECTORY: *(const char**)d = dsys; return true;
   case RETRO_ENVIRONMENT_GET_SAVE_DIRECTORY: *(const char**)d = dsim; return true;
   case RETRO_ENVIRONMENT_GET_CAN_DUPE: *(bool*)d = true; return true;
-  case RETRO_ENVIRONMENT_GET_VARIABLE: { struct retro_variable* v = d; v->value = 0; for (int i = 0; i < nop; i++) if (v->key && !strcmp(op[i].k, v->key)) { v->value = op[i].v; return true; } return false; }
+  case RETRO_ENVIRONMENT_GET_VARIABLE: { struct retro_variable* v = d; v->value = 0; for (int i = 0; i < nop; i++) if (v->key && !strcmp(op[i].k, v->key)) { v->value = op[i].v; return true; } if (cerewet && v->key) fprintf(stderr, "BAWAAN %s\n", v->key); if (pakaiBw) for (int i = 0; i < nbwn; i++) if (v->key && !strcmp(bwn[i].k, v->key)) { v->value = bwn[i].v; return true; } return false; }
   case RETRO_ENVIRONMENT_SET_VARIABLE: if (d) { const struct retro_variable* v = d; if (v->key && v->value) opsi(v->key, v->value); } return true;
   case RETRO_ENVIRONMENT_GET_VARIABLE_UPDATE: *(bool*)d = opb; opb = false; return true;
   case RETRO_ENVIRONMENT_GET_CORE_OPTIONS_VERSION: *(unsigned*)d = 2; return true;
   case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2_INTL: d = ((struct retro_core_options_v2_intl*)d)->us; /* fallthrough */
-  case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: if (cerewet && d) for (struct retro_core_option_v2_definition* o = ((struct retro_core_options_v2*)d)->definitions; o && o->key; o++) { fprintf(stderr, "OPSI %s [%s]", o->key, o->default_value ? o->default_value : ""); for (int i = 0; i < 24 && o->values[i].value; i++) fprintf(stderr, " %s", o->values[i].value); fputc('\n', stderr); } return true;
-  case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY: case RETRO_ENVIRONMENT_SET_VARIABLES: case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO: case RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL: case RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE: return c != RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE;
+  case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_V2: if (d) for (struct retro_core_option_v2_definition* o = ((struct retro_core_options_v2*)d)->definitions; o && o->key; o++) bawaan(o->key, o->default_value ? o->default_value : o->values[0].value); if (cerewet && d) for (struct retro_core_option_v2_definition* o = ((struct retro_core_options_v2*)d)->definitions; o && o->key; o++) { fprintf(stderr, "OPSI %s [%s]", o->key, o->default_value ? o->default_value : ""); for (int i = 0; i < 24 && o->values[i].value; i++) fprintf(stderr, " %s", o->values[i].value); fputc('\n', stderr); } return true;
+  case RETRO_ENVIRONMENT_SET_CORE_OPTIONS: bawaanV1(d); return true; case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_INTL: bawaanV1(((struct retro_core_options_intl*)d)->us); return true; case RETRO_ENVIRONMENT_SET_VARIABLES: bawaanV0(d); return true;
+  case RETRO_ENVIRONMENT_SET_CORE_OPTIONS_DISPLAY: case RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS: case RETRO_ENVIRONMENT_SET_CONTROLLER_INFO: case RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL: case RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE: return c != RETRO_ENVIRONMENT_SET_CONTENT_INFO_OVERRIDE;
   case RETRO_ENVIRONMENT_SET_SYSTEM_AV_INFO: { struct retro_system_av_info* a = d; cfps = a->timing.fps; crate = a->timing.sample_rate; if (a->geometry.aspect_ratio > 0) asp = a->geometry.aspect_ratio; ukuranFbo(a->geometry.max_width, a->geometry.max_height); return true; }
   case RETRO_ENVIRONMENT_SET_GEOMETRY: { struct retro_game_geometry* g = d; if (g->aspect_ratio > 0) asp = g->aspect_ratio; return true; }
   case RETRO_ENVIRONMENT_GET_DISK_CONTROL_INTERFACE_VERSION: *(unsigned*)d = 1; return true;
@@ -280,7 +285,7 @@ int main(int argc, char** argv) {
   int wn = 0; wchar_t** wa = CommandLineToArgvW(GetCommandLineW(), &wn); argv = calloc(wn + 1, sizeof *argv); argc = wn; for (int i = 0; i < wn; i++) { int k = WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, 0, 0, 0, 0); argv[i] = malloc(k); WideCharToMultiByte(CP_UTF8, 0, wa[i], -1, argv[i], k, 0, 0); } SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX); WSADATA wd; WSAStartup(0x202, &wd); /* RPCS3 memakai semua inti CPU: jangan sampai jendela aplikasinya kehabisan giliran */ SetPriorityClass(GetCurrentProcess(), argc > 1 && strstr(argv[1], "rpcs3") ? NORMAL_PRIORITY_CLASS : ABOVE_NORMAL_PRIORITY_CLASS);
 #endif
   /* hanya memeriksa penggerak Vulkan: 0 berarti bisa dipakai */ if (argc == 2 && !strcmp(argv[1], "--vk")) return vkBuat() ? 0 : 3;
-  if (argc < 5) { lapor("gs-mesin <mesin> <sistem> <simpanan> <sandi>"); return 2; } cerewet = getenv("GS_CEREWET") != 0; vaoKosong = strstr(argv[1], "mupen64") != 0; dsys = argv[2]; dsim = argv[3]; if (!sambung(argv[1])) return 3;
+  if (argc < 5) { lapor("gs-mesin <mesin> <sistem> <simpanan> <sandi>"); return 2; } cerewet = getenv("GS_CEREWET") != 0; vaoKosong = strstr(argv[1], "mupen64") != 0; pakaiBw = !strstr(argv[1], "rpcs3"); /* RPCS3: yang kosong memakai setelan per game miliknya sendiri */ dsys = argv[2]; dsim = argv[3]; if (!sambung(argv[1])) return 3;
 #ifdef _WIN32
   _beginthreadex(0, 0, jaga, 0, 0, 0);
 #else
