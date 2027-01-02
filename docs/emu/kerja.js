@@ -71,6 +71,7 @@ const T={
     else if(sys==='gba'){const f=await buka(o.disc?o.disc[0].b[0][1]:o.contoh);let b=await utuh(f,67108864);if(b[0]===0x50&&b[1]===0x4b){const z=await zipBaca(b,n=>/\.(gba|agb|srl|bin)$/i.test(n));if(!z.length)throw galat('isi');b=z[0].b}if(b.length<192||b[0xb2]!==0x96)throw galat('isi');kunci=await sha1(b);jl='/disc/game.gba';F.writeFile(jl,b)}
     else{const D=o.disc||[{u:'contoh.chd',b:[['contoh.chd',o.contoh]]}];for(let i=0;i<D.length&&i<9;i++){F.mkdir('/disc/'+i);for(const x of D[i].b.slice(0,120))pasangFile('/disc/'+i,x[0],await buka(x[1]))}pertama=D[0].u;jl='/disc/0/'+pertama;if(D.length>1){F.writeFile('/disc/main.m3u',D.map((x,i)=>i+'/'+x.u).join('\n')+'\n');jl='/disc/main.m3u'}
       const bs=await baca('ps1/bios');if(bs)F.writeFile('/sys/scph5501.bin',bs.b);OPT.ps1(!!bs).forEach(x=>teks(x[0],a=>teks(x[1],b=>M._lr_opsi(a,b))))}
+    if(M._lr_opsi)(o.setel||[]).forEach(x=>teks(x[0],a=>teks(x[1],b=>M._lr_opsi(a,b))));
     let ok=0;try{ok=teks(jl,p=>M._lr_buka(p,0))}catch(e){}if(!ok)throw galat('isi');M._lr_alat(0,sys==='ps1'&&o.ana?517:1);
     if(sys==='ps1'){const id=M.UTF8ToString(M._lr_id()),lb=M.UTF8ToString(M._lr_label()).trim();kunci=await sha1(TE.encode('ps1:'+(id||lb?id+'|'+lb:pertama)))}
     let s=await baca(K('sav')),b=s&&await mekar(s.b);if(b)isi(b,(p,n)=>M._lr_xsram_isi(p,n));const c=await baca(K('coba'));let rusak=false;if(c){await hapus(K('coba'));await hapus(K('auto'));rusak=true}

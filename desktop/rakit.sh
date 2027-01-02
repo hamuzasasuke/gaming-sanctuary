@@ -9,6 +9,7 @@ if [ $J = mac ]; then
   for a in $A "$@"; do case $a in mac) continue;; esac; [ -d "hasil/Gaming Sanctuary-darwin-$a" ] && continue
     node rakit.mjs darwin $a; python3 dmg.py $a; rm -rf "$HOME/Applications/Gaming Sanctuary.app"; ditto "hasil/Gaming Sanctuary-darwin-$a/Gaming Sanctuary.app" "$HOME/Applications/Gaming Sanctuary.app"
     [ $a = x64 ] && { /usr/bin/pgrep -q oahd || softwareupdate --install-rosetta --agree-to-license || true; }
+    python uji/setelan.py "$LOCALAPPDATA/Programs/Gaming Sanctuary/resources/mesin"
     node uji/uji.mjs "$HOME/Applications/Gaming Sanctuary.app/Contents/MacOS/Gaming Sanctuary" mac-$a || G=1
   done; [ $G = 0 ]
 else
